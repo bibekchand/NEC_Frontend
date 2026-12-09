@@ -7,14 +7,15 @@ import {
 	CircleCheck,
 	CircleInfo,
 } from "@gravity-ui/icons";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
 import {
+	Await,
 	Link,
+	useAsyncValue,
 	useLoaderData,
 	useNavigate,
 	useNavigation,
-	useRevalidator,
 } from "react-router";
 import MathText from "../../components/MathText";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
@@ -57,12 +58,24 @@ function getOptions(mcq: Mcq) {
 	);
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-	const url = new URL(request.url);
-	const disciplineParam = url.searchParams.get("discipline") ?? "";
-	const subjectParam = url.searchParams.get("subject") ?? "";
-	const topicParam = url.searchParams.get("topic") ?? "";
+type PracticeLoaderData =
+	| {
+			ok: true;
+			syllabi: Awaited<ReturnType<typeof getSyllabus>>;
+			subjects: Awaited<ReturnType<typeof getSubjects>>;
+			topics: TopicWithMcqs[];
+			activeSyllabusCode: string;
+			activeSubjectCode: string;
+			initialTopicCode: string;
+			initialSubtopicCode: string;
+	  }
+	| { ok: false };
 
+async function loadPracticeData(
+	disciplineParam: string,
+	subjectParam: string,
+	topicParam: string,
+): Promise<PracticeLoaderData> {
 	try {
 		const syllabi = sortSyllabi(await getSyllabus());
 		const subjectLists = await Promise.all(
@@ -103,7 +116,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			topics.find((topic) => topic.topic_code === topicParam) ?? topics[0];
 
 		return {
-			ok: true as const,
+			ok: true,
 			syllabi,
 			subjects,
 			topics,
@@ -113,8 +126,17 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			initialSubtopicCode: chosenTopic?.subtopics[0]?.subtopic_code ?? "",
 		};
 	} catch {
-		return { ok: false as const };
+		return { ok: false };
 	}
+}
+
+export function loader({ request }: LoaderFunctionArgs) {
+	const url = new URL(request.url);
+	const disciplineParam = url.searchParams.get("discipline") ?? "";
+	const subjectParam = url.searchParams.get("subject") ?? "";
+	const topicParam = url.searchParams.get("topic") ?? "";
+
+	return { data: loadPracticeData(disciplineParam, subjectParam, topicParam) };
 }
 
 function PracticeSkeleton() {
@@ -132,9 +154,7 @@ function PracticeSkeleton() {
 	);
 }
 
-function PracticeError() {
-	const revalidator = useRevalidator();
-
+function PracticeError({ onRetry }: { onRetry: () => void }) {
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
 			<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center shadow-cartoon">
@@ -144,24 +164,19 @@ function PracticeError() {
 				</p>
 				<button
 					type="button"
-					onClick={() => revalidator.revalidate()}
-					disabled={revalidator.state !== "idle"}
-					className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+					onClick={onRetry}
+					className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low"
 				>
-					{revalidator.state === "idle" ? "Try again" : "Loading…"}
+					Try again
 				</button>
 			</div>
 		</main>
 	);
 }
 
-type PracticeData = Extract<Awaited<ReturnType<typeof loader>>, { ok: true }>;
+type PracticeData = Extract<PracticeLoaderData, { ok: true }>;
 
-type PracticeContentProps = {
-	data: PracticeData;
-};
-
-function PracticeContent({ data }: PracticeContentProps) {
+function PracticeContent({ data }: { data: PracticeData }) {
 	const navigate = useNavigate();
 	const navigation = useNavigation();
 
@@ -699,17 +714,32 @@ function PracticeContent({ data }: PracticeContentProps) {
 	);
 }
 
-export default function Practice() {
-	const data = useLoaderData<typeof loader>();
-
+function PracticeResolved() {
+	const data = useAsyncValue() as PracticeLoaderData;
 	if (!data.ok) {
-		return <PracticeError />;
+		return <PracticeError onRetry={() => window.location.reload()} />;
 	}
-
 	return (
 		<PracticeContent
 			key={`${data.activeSyllabusCode}:${data.activeSubjectCode}`}
 			data={data}
 		/>
+	);
+}
+
+export default function Practice() {
+	const { data } = useLoaderData() as { data: Promise<PracticeLoaderData> };
+
+	return (
+		<Suspense fallback={<PracticeSkeleton />}>
+			<Await
+				resolve={data}
+				errorElement={
+					<PracticeError onRetry={() => window.location.reload()} />
+				}
+			>
+				<PracticeResolved />
+			</Await>
+		</Suspense>
 	);
 }

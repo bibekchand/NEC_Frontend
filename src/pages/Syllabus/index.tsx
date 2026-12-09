@@ -1,12 +1,7 @@
 import { ArrowLeft, ArrowRight, Magnifier } from "@gravity-ui/icons";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import type { LoaderFunctionArgs } from "react-router";
-import {
-	Link,
-	useLoaderData,
-	useNavigation,
-	useRevalidator,
-} from "react-router";
+import { Await, Link, useAsyncValue, useLoaderData } from "react-router";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
 import type {
 	Subject,
@@ -40,12 +35,9 @@ type SyllabusLoaderData =
 	  }
 	| { ok: false };
 
-export async function loader({
-	request,
-}: LoaderFunctionArgs): Promise<SyllabusLoaderData> {
-	const url = new URL(request.url);
-	const disciplineParam = url.searchParams.get("discipline") ?? "";
-
+async function loadSyllabusData(
+	disciplineParam: string,
+): Promise<SyllabusLoaderData> {
 	try {
 		const syllabi = sortSyllabi(await getSyllabus());
 		const [subjectLists, pdfLinks] = await Promise.all([
@@ -89,6 +81,12 @@ export async function loader({
 	} catch {
 		return { ok: false };
 	}
+}
+
+export function loader({ request }: LoaderFunctionArgs) {
+	const url = new URL(request.url);
+	const disciplineParam = url.searchParams.get("discipline") ?? "";
+	return { data: loadSyllabusData(disciplineParam) };
 }
 
 function plural(count: number, singular: string, pluralForm = `${singular}s`) {
@@ -136,8 +134,7 @@ function SyllabusSkeleton() {
 	);
 }
 
-function SyllabusError() {
-	const revalidator = useRevalidator();
+function SyllabusError({ onRetry }: { onRetry: () => void }) {
 	return (
 		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
 			<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center shadow-cartoon">
@@ -147,22 +144,19 @@ function SyllabusError() {
 				</p>
 				<button
 					type="button"
-					onClick={() => revalidator.revalidate()}
-					disabled={revalidator.state !== "idle"}
-					className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
+					onClick={onRetry}
+					className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low"
 				>
-					{revalidator.state === "idle" ? "Try again" : "Loading…"}
+					Try again
 				</button>
 			</div>
 		</main>
 	);
 }
 
-type SyllabusContentProps = {
-	data: Extract<SyllabusLoaderData, { ok: true }>;
-};
+type SyllabusOk = Extract<SyllabusLoaderData, { ok: true }>;
 
-function SyllabusContent({ data }: SyllabusContentProps) {
+function SyllabusContent({ data }: { data: SyllabusOk }) {
 	const selectedSyllabusCode = useSelectionStore((s) => s.selectedSyllabusCode);
 	const setSelectedSyllabusCode = useSelectionStore(
 		(s) => s.setSelectedSyllabusCode,
@@ -517,17 +511,27 @@ function SyllabusContent({ data }: SyllabusContentProps) {
 	);
 }
 
-export default function Syllabus() {
-	const data = useLoaderData<typeof loader>();
-	const navigation = useNavigation();
-
-	if (navigation.state === "loading") {
-		return <SyllabusSkeleton />;
-	}
-
+function SyllabusResolved() {
+	const data = useAsyncValue() as SyllabusLoaderData;
 	if (!data.ok) {
-		return <SyllabusError />;
+		return <SyllabusError onRetry={() => window.location.reload()} />;
 	}
-
 	return <SyllabusContent key={data.initialDisciplineCode} data={data} />;
+}
+
+export default function Syllabus() {
+	const { data } = useLoaderData() as { data: Promise<SyllabusLoaderData> };
+
+	return (
+		<Suspense fallback={<SyllabusSkeleton />}>
+			<Await
+				resolve={data}
+				errorElement={
+					<SyllabusError onRetry={() => window.location.reload()} />
+				}
+			>
+				<SyllabusResolved />
+			</Await>
+		</Suspense>
+	);
 }
