@@ -1,7 +1,6 @@
 import { ArrowLeft, ArrowRight, Magnifier } from "@gravity-ui/icons";
-import { Suspense, useMemo, useState } from "react";
-import type { LoaderFunctionArgs } from "react-router";
-import { Await, Link, useAsyncValue, useLoaderData } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
 import type {
 	Subject,
@@ -25,7 +24,7 @@ function sortSyllabi<T extends { syllabus_code: string }>(items: T[]): T[] {
 	});
 }
 
-type SyllabusLoaderData =
+type SyllabusData =
 	| {
 			ok: true;
 			syllabi: SyllabusType[];
@@ -37,7 +36,7 @@ type SyllabusLoaderData =
 
 async function loadSyllabusData(
 	disciplineParam: string,
-): Promise<SyllabusLoaderData> {
+): Promise<SyllabusData> {
 	try {
 		const syllabi = sortSyllabi(await getSyllabus());
 		const [subjectLists, pdfLinks] = await Promise.all([
@@ -81,12 +80,6 @@ async function loadSyllabusData(
 	} catch {
 		return { ok: false };
 	}
-}
-
-export function loader({ request }: LoaderFunctionArgs) {
-	const url = new URL(request.url);
-	const disciplineParam = url.searchParams.get("discipline") ?? "";
-	return { data: loadSyllabusData(disciplineParam) };
 }
 
 function plural(count: number, singular: string, pluralForm = `${singular}s`) {
@@ -154,7 +147,7 @@ function SyllabusError({ onRetry }: { onRetry: () => void }) {
 	);
 }
 
-type SyllabusOk = Extract<SyllabusLoaderData, { ok: true }>;
+type SyllabusOk = Extract<SyllabusData, { ok: true }>;
 
 function SyllabusContent({ data }: { data: SyllabusOk }) {
 	const selectedSyllabusCode = useSelectionStore((s) => s.selectedSyllabusCode);
@@ -511,27 +504,24 @@ function SyllabusContent({ data }: { data: SyllabusOk }) {
 	);
 }
 
-function SyllabusResolved() {
-	const data = useAsyncValue() as SyllabusLoaderData;
-	if (!data.ok) {
-		return <SyllabusError onRetry={() => window.location.reload()} />;
-	}
-	return <SyllabusContent key={data.initialDisciplineCode} data={data} />;
-}
-
 export default function Syllabus() {
-	const { data } = useLoaderData() as { data: Promise<SyllabusLoaderData> };
+	const [searchParams] = useSearchParams();
+	const disciplineParam = searchParams.get("discipline") ?? "";
+	const [data, setData] = useState<SyllabusData | null>(null);
+	const [reloadKey, setReloadKey] = useState(0);
 
-	return (
-		<Suspense fallback={<SyllabusSkeleton />}>
-			<Await
-				resolve={data}
-				errorElement={
-					<SyllabusError onRetry={() => window.location.reload()} />
-				}
-			>
-				<SyllabusResolved />
-			</Await>
-		</Suspense>
-	);
+	useEffect(() => {
+		let cancelled = false;
+		setData(null);
+		loadSyllabusData(disciplineParam).then((result) => {
+			if (!cancelled) setData(result);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [disciplineParam, reloadKey]);
+
+	if (!data) return <SyllabusSkeleton />;
+	if (!data.ok) return <SyllabusError onRetry={() => setReloadKey((k) => k + 1)} />;
+	return <SyllabusContent key={data.initialDisciplineCode} data={data} />;
 }

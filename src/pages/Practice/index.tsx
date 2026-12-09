@@ -7,16 +7,8 @@ import {
 	CircleCheck,
 	CircleInfo,
 } from "@gravity-ui/icons";
-import { Suspense, useState } from "react";
-import type { LoaderFunctionArgs } from "react-router";
-import {
-	Await,
-	Link,
-	useAsyncValue,
-	useLoaderData,
-	useNavigate,
-	useNavigation,
-} from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import MathText from "../../components/MathText";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
 import type { Mcq, TopicWithMcqs } from "../../services/syllabus";
@@ -58,7 +50,7 @@ function getOptions(mcq: Mcq) {
 	);
 }
 
-type PracticeLoaderData =
+type PracticeDataResult =
 	| {
 			ok: true;
 			syllabi: Awaited<ReturnType<typeof getSyllabus>>;
@@ -75,7 +67,7 @@ async function loadPracticeData(
 	disciplineParam: string,
 	subjectParam: string,
 	topicParam: string,
-): Promise<PracticeLoaderData> {
+): Promise<PracticeDataResult> {
 	try {
 		const syllabi = sortSyllabi(await getSyllabus());
 		const subjectLists = await Promise.all(
@@ -130,15 +122,6 @@ async function loadPracticeData(
 	}
 }
 
-export function loader({ request }: LoaderFunctionArgs) {
-	const url = new URL(request.url);
-	const disciplineParam = url.searchParams.get("discipline") ?? "";
-	const subjectParam = url.searchParams.get("subject") ?? "";
-	const topicParam = url.searchParams.get("topic") ?? "";
-
-	return { data: loadPracticeData(disciplineParam, subjectParam, topicParam) };
-}
-
 function PracticeSkeleton() {
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
@@ -174,11 +157,10 @@ function PracticeError({ onRetry }: { onRetry: () => void }) {
 	);
 }
 
-type PracticeData = Extract<PracticeLoaderData, { ok: true }>;
+type PracticeData = Extract<PracticeDataResult, { ok: true }>;
 
 function PracticeContent({ data }: { data: PracticeData }) {
 	const navigate = useNavigate();
-	const navigation = useNavigation();
 
 	const [activeTopicCode, setActiveTopicCode] = useState(data.initialTopicCode);
 	const [activeSubtopicCode, setActiveSubtopicCode] = useState(
@@ -317,13 +299,6 @@ function PracticeContent({ data }: { data: PracticeData }) {
 		setQuestionIndex(0);
 	};
 
-	const isNavigatingPractice =
-		navigation.state !== "idle" &&
-		navigation.location?.pathname === "/practice";
-
-	if (isNavigatingPractice) {
-		return <PracticeSkeleton />;
-	}
 
 	const isAnswered = Boolean(currentAnswer);
 	const isLastQuestion =
@@ -714,32 +689,32 @@ function PracticeContent({ data }: { data: PracticeData }) {
 	);
 }
 
-function PracticeResolved() {
-	const data = useAsyncValue() as PracticeLoaderData;
-	if (!data.ok) {
-		return <PracticeError onRetry={() => window.location.reload()} />;
-	}
+export default function Practice() {
+	const [searchParams] = useSearchParams();
+	const disciplineParam = searchParams.get("discipline") ?? "";
+	const subjectParam = searchParams.get("subject") ?? "";
+	const topicParam = searchParams.get("topic") ?? "";
+	const [data, setData] = useState<PracticeDataResult | null>(null);
+	const [reloadKey, setReloadKey] = useState(0);
+
+	useEffect(() => {
+		let cancelled = false;
+		setData(null);
+		loadPracticeData(disciplineParam, subjectParam, topicParam).then((result) => {
+			if (!cancelled) setData(result);
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [disciplineParam, subjectParam, topicParam, reloadKey]);
+
+	if (!data) return <PracticeSkeleton />;
+	if (!data.ok) return <PracticeError onRetry={() => setReloadKey((k) => k + 1)} />;
+
 	return (
 		<PracticeContent
 			key={`${data.activeSyllabusCode}:${data.activeSubjectCode}`}
 			data={data}
 		/>
-	);
-}
-
-export default function Practice() {
-	const { data } = useLoaderData() as { data: Promise<PracticeLoaderData> };
-
-	return (
-		<Suspense fallback={<PracticeSkeleton />}>
-			<Await
-				resolve={data}
-				errorElement={
-					<PracticeError onRetry={() => window.location.reload()} />
-				}
-			>
-				<PracticeResolved />
-			</Await>
-		</Suspense>
 	);
 }
