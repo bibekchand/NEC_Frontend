@@ -1,0 +1,934 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Er. License Prep — Topic &amp; Subtopic Practice</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-sky': '#62AEF0',
+        'accent-purple': '#D6B6F6',
+        'accent-purple-deep': '#391C57',
+        'accent-pink': '#FF64C8',
+        'accent-orange': '#DD5B00',
+        'accent-orange-deep': '#793400',
+        'accent-teal': '#2A9D99',
+        'accent-green': '#1AAE39',
+        'accent-brown': '#523410',
+        'success': '#137333',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0D5224',
+        'light-primary': '#0075DE',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#005BAB',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#213183',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFF3EB',
+        'light-on-secondary-container': '#793400',
+        'light-tertiary': '#391C57',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5EEFD',
+        'light-on-tertiary-container': '#391C57',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F5F4',
+        'light-on-background': '#111110',
+        'light-surface': '#F6F5F4',
+        'light-surface-dim': '#E6E6E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F5F4',
+        'light-surface-container': '#EFEEEC',
+        'light-surface-container-high': '#E6E6E6',
+        'light-surface-container-highest': '#DDDDDD',
+        'light-on-surface': '#111110',
+        'light-surface-variant': '#EBF4FD',
+        'light-on-surface-variant': '#615D59',
+        'light-outline': '#615D59',
+        'light-outline-variant': '#E6E6E6',
+        'light-inverse-surface': '#213183',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#62AEF0',
+        'dark-primary': '#62AEF0',
+        'dark-on-primary': '#002B54',
+        'dark-primary-container': '#005BAB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#D6B6F6',
+        'dark-on-secondary': '#391C57',
+        'dark-secondary-container': '#213183',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#FF64C8',
+        'dark-on-tertiary': '#4A002F',
+        'dark-tertiary-container': '#391C57',
+        'dark-on-tertiary-container': '#D6B6F6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#191918',
+        'dark-on-background': '#F6F5F4',
+        'dark-surface': '#191918',
+        'dark-surface-dim': '#121211',
+        'dark-surface-bright': '#2A2927',
+        'dark-surface-container-lowest': '#20201E',
+        'dark-surface-container-low': '#262523',
+        'dark-surface-container': '#2D2C2A',
+        'dark-surface-container-high': '#363532',
+        'dark-surface-container-highest': '#403F3C',
+        'dark-on-surface': '#F6F5F4',
+        'dark-surface-variant': '#2D2C2A',
+        'dark-on-surface-variant': '#A39E98',
+        'dark-outline': '#A39E98',
+        'dark-outline-variant': '#363532',
+        'dark-inverse-surface': '#F6F5F4',
+        'dark-inverse-on-surface': '#191918',
+        'dark-inverse-primary': '#0075DE',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '5px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'brand': ['"Fredoka"', 'sans-serif'],
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Quicksand"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'brand-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.125px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.125px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Nunito:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .katex-display {
+      margin: 0.75rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+    .shadow-cartoon {
+      box-shadow: 0 3px 0 #111110;
+    }
+    .shadow-cartoon-sm {
+      box-shadow: 0 2px 0 #111110;
+    }
+    .shadow-cartoon-primary {
+      box-shadow: 0 3px 0 #005BAB;
+    }
+    .nav-link-active {
+      position: relative;
+      font-weight: 700;
+      color: #0075DE;
+    }
+    .nav-link-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 6px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q 4 0, 8 3 T 16 3' fill='none' stroke='%230075DE' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 16px 6px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-2 border-light-on-surface">
+      <div class="max-w-5xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../syllabus-browser/SyllabusBrowser.html" class="flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGxVX4kPQPDsGf4rUE4Z3tYg6WSidTgSCzS_vLMdPW0bm45uQbvSMxflcJtBCIDKQLKAyoAn5LG8r-JrYDvsWkHWbk0UjNx9t_5Dq71SWIxF6WDhacBU-d_-XdNC0OUK4GsGXZWqqWthiyibMelKgztN1L2Qna1K199_9thrScM9b7prfPph40tF_HuGF-w9ZvcxWpu7OD6y07_r-1caMFu6l1RSOJl4gUNdM7wSKgE_7L5iRpKFiiLlA" alt="Er. License Prep mascot logo" class="w-11 h-11 object-contain mix-blend-multiply shrink-0">
+            <span class="font-brand text-headline-md text-light-on-surface" data-design-text-token="headline-md">Er. License Prep</span>
+          </a>
+          <nav class="hidden sm:flex items-center gap-gutter-md" aria-label="Primary">
+            <a href="../syllabus-browser/SyllabusBrowser.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Home</a>
+            <a href="../full-syllabus/FullSyllabus.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Syllabus</a>
+            <a href="../topic-practice/TopicPractice.html" class="font-label text-label-md font-bold text-light-primary nav-link-active" aria-current="page" data-design-text-token="label-md">Practice</a>
+            <a href="../about-us/AboutUs.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">About Us</a>
+            <a href="../contact-us/ContactUs.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Contact Us</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../nec-mcq-practice/NecMcqPractice.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-state-change hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none">
+            <span data-design-text-token="label-md">Quick Practice</span>
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Topic & Subtopic Practice Workspace -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Selected Subject Banner & Body Context -->
+      <section class="flex flex-col gap-gutter-sm">
+        <a href="../syllabus-browser/SyllabusBrowser.html" class="inline-flex items-center self-start gap-gutter-xs font-label text-label-md text-light-primary-container hover:text-light-primary transition-colors duration-state-change" data-design-text-token="label-md">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_back</span>
+          <span>Back to Home</span>
+        </a>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span id="discipline-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-accent-sky" aria-hidden="true"></span>
+                <span>Electronics Engineering</span>
+              </span>
+              <span id="subject-code-pill" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-md border border-light-on-surface bg-light-surface-container-lowest font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">EX-652</span>
+            </div>
+            <h1 id="subject-title" class="font-display text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+              Communication Systems
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm flex-wrap shrink-0">
+            <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border-2 border-light-on-surface shadow-cartoon-sm">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" id="score-pill" data-design-text-token="mono-sm">0 / 0 correct</span>
+            </div>
+            <label for="subject-switcher" class="font-label text-label-sm text-light-on-surface-variant shrink-0" data-design-text-token="label-sm">Subject:</label>
+            <select id="subject-switcher" class="rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column Workspace: Topics & Subtopics (Left) + Active Subtopic Questions (Right) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Sidebar: Subject -> Topics -> Subtopics -->
+        <aside aria-label="Topics and subtopics" class="lg:col-span-5 bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <h2 class="font-headline text-title-md text-light-on-surface shrink-0" data-design-text-token="title-md">Topics &amp; Subtopics</h2>
+            <span id="subtopic-total-badge" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">10 subtopics</span>
+          </div>
+
+          <div id="topics-sidebar" class="flex flex-col gap-gutter-sm">
+            <!-- Populated dynamically -->
+          </div>
+        </aside>
+
+        <!-- Right Column: Active Subtopic MCQ Practice -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+          <!-- Active Subtopic Info Bar -->
+          <div class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon-sm overflow-hidden">
+            <div class="px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span id="active-topic-label" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  Topic: Amplitude Modulation
+                </span>
+                <h2 id="active-subtopic-title" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">
+                  DSB-FC Power &amp; Modulation Index
+                </h2>
+              </div>
+              <div class="flex items-center gap-gutter-sm shrink-0">
+                <span id="question-counter" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                  Q 01 / 04
+                </span>
+              </div>
+            </div>
+            <div class="w-full h-1.5 bg-light-surface-container">
+              <div id="progress-bar" class="h-full bg-light-primary transition-all duration-surface-enter ease-surface-enter" style="width: 25%;"></div>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <article id="question-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-lg">
+            <!-- Question Number Pills -->
+            <div class="flex items-center justify-between gap-gutter-md flex-wrap pb-gutter-sm border-b border-light-outline-variant">
+              <div id="question-pills" class="flex items-center gap-gutter-xs flex-wrap">
+                <!-- Populated dynamically -->
+              </div>
+              <button id="reset-subtopic-btn" type="button" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-sm">Reset subtopic</span>
+              </button>
+            </div>
+
+            <!-- Question Stem -->
+            <div id="question-stem" class="font-body text-body-lg text-light-on-surface text-pretty">
+              Loading question...
+            </div>
+
+            <!-- Options List -->
+            <div id="options-list" class="flex flex-col gap-gutter-md" role="radiogroup" aria-label="Answer options">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Card Navigation Footer -->
+            <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+              <button id="prev-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-all duration-state-change hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:border-light-outline-variant disabled:shadow-none disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-md">Previous</span>
+              </button>
+
+              <button id="next-btn" type="button" data-component-id="button-primary-lg" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-state-change hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none">
+                <span id="next-btn-label" data-design-text-token="label-md">Next Question</span>
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Feedback: Explanation + Collapsible Study Note -->
+          <section id="feedback-section" class="hidden flex flex-col gap-gutter-md" aria-live="polite">
+            <article id="explanation-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-low border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-lg flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-md flex-wrap">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="feedback-icon" class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span>
+                  <h3 id="feedback-heading" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Explanation</h3>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="correct-option-badge" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-md border border-on-success-container bg-success-container text-on-success-container" data-design-text-token="mono-sm">Answer: B</span>
+                  <button id="toggle-note-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border border-light-on-surface bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-label-lg text-accent-orange" aria-hidden="true">lightbulb</span>
+                    <span id="toggle-note-label" data-design-text-token="label-sm">Show Note</span>
+                  </button>
+                </div>
+              </header>
+              <div id="explanation-body" class="font-body text-body-md text-light-on-surface text-pretty"></div>
+              <div id="study-note-box" class="hidden mt-gutter-xs pt-gutter-sm border-t border-light-outline-variant font-body text-body-sm text-light-on-surface text-pretty"></div>
+            </article>
+          </section>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light-surface-container-lowest border-t-2 border-light-on-surface mt-gutter-xl">
+      <div class="max-w-5xl mx-auto px-page-margin py-gutter-lg flex items-center justify-center">
+        <span class="font-body text-body-sm text-light-on-surface text-center" data-design-text-token="body-sm">Made with care ❤️ by Bibek Chand</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Subject -> Topics -> Subtopics -> Questions hierarchy
+    const SUBJECT_DATA = [
+      {
+        id: "comm-systems",
+        discipline: "Electronics Engineering",
+        dotClass: "bg-accent-sky",
+        code: "EX-652",
+        name: "Communication Systems",
+        topics: [
+          {
+            id: "am",
+            name: "Amplitude Modulation",
+            subtopics: [
+              {
+                id: "dsb-fc-power",
+                name: "DSB-FC Power & Modulation Index",
+                questions: [
+                  {
+                    q: "An amplitude-modulated wave has a carrier power $P_c = 400\\text{ W}$ and a modulation index $\\mu = 0.8$. What is the total transmitted power $P_t$?",
+                    o: ["$480\\text{ W}$", "$528\\text{ W}$", "$600\\text{ W}$", "$656\\text{ W}$"],
+                    a: 1,
+                    e: "Using the standard AM total power formula $P_t = P_c\\left(1 + \\frac{\\mu^2}{2}\\right)$, substituting $P_c = 400\\text{ W}$ and $\\mu = 0.8$ gives $P_t = 400(1 + 0.32) = 528\\text{ W}$.",
+                    n: "In conventional DSB-FC Amplitude Modulation, total power is shared between the carrier and two symmetrical sidebands: $$P_t = P_c\\left(1 + \\frac{\\mu^2}{2}\\right)$$ At $100\\%$ modulation ($\\mu = 1$), $P_t = 1.5P_c$ and only $33.3\\%$ of the power carries message information."
+                  },
+                  {
+                    q: "If two sinusoidal tones with modulation indices $\\mu_1 = 0.6$ and $\\mu_2 = 0.8$ simultaneously modulate a carrier, what is the effective modulation index $\\mu_{\\text{eff}}$?",
+                    o: ["$0.70$", "$1.00$", "$1.40$", "$0.48$"],
+                    a: 1,
+                    e: "For multi-tone AM, the effective modulation index is $\\mu_{\\text{eff}} = \\sqrt{\\mu_1^2 + \\mu_2^2} = \\sqrt{0.36 + 0.64} = 1.00$.",
+                    n: "When multiple uncorrelated sinusoids modulate a carrier, total sideband power sums linearly, so $\\mu_{\\text{eff}} = \\sqrt{\\sum \\mu_i^2}$. Keeping $\\mu_{\\text{eff}} \\le 1$ prevents envelope distortion."
+                  },
+                  {
+                    q: "At $100\\%$ modulation ($\\mu = 1$), what fraction of the total AM transmitted power is carried by a single sideband?",
+                    o: ["$16.67\\%$", "$33.33\\%$", "$50.0\\%$", "$66.67\\%$"],
+                    a: 0,
+                    e: "Total power at $\\mu = 1$ is $P_t = 1.5P_c$. Both sidebands together carry $0.5P_c$, so one sideband carries $0.25P_c$. Thus $\\frac{0.25}{1.5} = \\frac{1}{6} \\approx 16.67\\%$.",
+                    n: "Carrier power is $P_c$, while each sideband carries $P_{\\text{USB}} = P_{\\text{LSB}} = \\frac{\\mu^2}{4}P_c$."
+                  }
+                ]
+              },
+              {
+                id: "am-bandwidth",
+                name: "AM Bandwidth & Spectrum",
+                questions: [
+                  {
+                    q: "What is the transmission bandwidth $B_T$ required for a DSB-FC AM signal modulated by a baseband message with maximum frequency $f_m = 5\\text{ kHz}$?",
+                    o: ["$2.5\\text{ kHz}$", "$5\\text{ kHz}$", "$10\\text{ kHz}$", "$20\\text{ kHz}$"],
+                    a: 2,
+                    e: "For standard double-sideband AM, the spectrum spans from $f_c - f_m$ to $f_c + f_m$, so $B_T = 2f_m = 2 \\times 5\\text{ kHz} = 10\\text{ kHz}$.",
+                    n: "Amplitude modulation translates the baseband spectrum symmetrically around $f_c$: $B_T = (f_c + f_m) - (f_c - f_m) = 2f_m$."
+                  },
+                  {
+                    q: "A carrier of $1\\text{ MHz}$ is modulated by an audio tone of $4\\text{ kHz}$. Which frequencies are present in the modulated output?",
+                    o: ["$996\\text{ kHz}$ and $1004\\text{ kHz}$ only", "$996\\text{ kHz}$, $1000\\text{ kHz}$, and $1004\\text{ kHz}$", "$1000\\text{ kHz}$ and $1004\\text{ kHz}$ only", "$992\\text{ kHz}$, $1000\\text{ kHz}$, and $1008\\text{ kHz}$"],
+                    a: 1,
+                    e: "DSB-FC AM contains the carrier $f_c = 1000\\text{ kHz}$, lower sideband $f_c - f_m = 996\\text{ kHz}$, and upper sideband $f_c + f_m = 1004\\text{ kHz}$.",
+                    n: "If the carrier were suppressed (DSB-SC), only $996\\text{ kHz}$ and $1004\\text{ kHz}$ would remain."
+                  }
+                ]
+              },
+              {
+                id: "dsb-sc-ssb",
+                name: "DSB-SC & SSB Modulation",
+                questions: [
+                  {
+                    q: "How much power is saved in SSB-SC transmission compared to conventional DSB-FC AM at $\\mu = 1$?",
+                    o: ["$50\\%$", "$66.67\\%$", "$83.33\\%$", "$90\\%$"],
+                    a: 2,
+                    e: "At $\\mu = 1$, DSB-FC transmits $1.5P_c$ while SSB-SC transmits only one sideband ($0.25P_c$). Power saved is $\\frac{1.5 - 0.25}{1.5} = \\frac{5}{6} \\approx 83.33\\%$.",
+                    n: "SSB-SC achieves both $50\\%$ bandwidth reduction ($B = f_m$) and up to $83.33\\%$ power savings at full modulation."
+                  },
+                  {
+                    q: "Which modulator circuit is commonly used to generate a DSB-SC signal directly?",
+                    o: ["Envelope detector", "Balanced modulator", "Foster-Seeley discriminator", "Slope detector"],
+                    a: 1,
+                    e: "A balanced modulator cancels out the carrier component while passing the upper and lower sidebands, producing DSB-SC.",
+                    n: "To obtain SSB from DSB-SC, the balanced modulator is followed by a sharp bandpass filter or a Hilbert-transform phase-shift network."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: "fm-pm",
+            name: "Angle Modulation (FM & PM)",
+            subtopics: [
+              {
+                id: "carsons-rule",
+                name: "Frequency Deviation & Carson's Rule",
+                questions: [
+                  {
+                    q: "An FM signal has a peak frequency deviation $\\Delta f = 75\\text{ kHz}$ and a modulating frequency $f_m = 15\\text{ kHz}$. Using Carson's rule, what is the approximate transmission bandwidth?",
+                    o: ["$90\\text{ kHz}$", "$150\\text{ kHz}$", "$180\\text{ kHz}$", "$210\\text{ kHz}$"],
+                    a: 2,
+                    e: "Carson's rule states $B_T \\approx 2(\\Delta f + f_m) = 2(75 + 15) = 180\\text{ kHz}$.",
+                    n: "Commercial FM broadcast uses $\\Delta f = 75\\text{ kHz}$ and $f_m = 15\\text{ kHz}$, giving a $180\\text{ kHz}$ occupied bandwidth inside a $200\\text{ kHz}$ channel spacing."
+                  },
+                  {
+                    q: "If the modulating frequency $f_m$ is doubled while keeping peak frequency deviation $\\Delta f$ constant, what happens to the FM modulation index $\\beta$?",
+                    o: ["Doubles", "Halves", "Remains unchanged", "Quadruples"],
+                    a: 1,
+                    e: "Since $\\beta = \\frac{\\Delta f}{f_m}$, doubling $f_m$ at constant $\\Delta f$ halves $\\beta$.",
+                    n: "Unlike AM where $\\mu$ depends only on modulating amplitude, FM modulation index $\\beta = \\frac{k_f A_m}{f_m}$ is inversely proportional to $f_m$."
+                  }
+                ]
+              },
+              {
+                id: "nbfm-wbfm",
+                name: "Narrowband vs. Wideband FM",
+                questions: [
+                  {
+                    q: "A narrowband FM (NBFM) signal typically has a modulation index $\\beta$ satisfying:",
+                    o: ["$\\beta \\ll 1$", "$\\beta \\gg 1$", "$\\beta = 5$", "$\\beta > 10$"],
+                    a: 0,
+                    e: "Narrowband FM is defined by $\\beta \\ll 1$ (commonly $\\beta < 0.3$), allowing $\\cos(\\beta \\sin \\omega_m t) \\approx 1$ and $\\sin(\\beta \\sin \\omega_m t) \\approx \\beta \\sin \\omega_m t$.",
+                    n: "NBFM has a bandwidth of approximately $2f_m$, similar to AM, whereas WBFM trades larger bandwidth for superior SNR."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: "digital-mod",
+            name: "Pulse Code & Digital Modulation",
+            subtopics: [
+              {
+                id: "sampling-pcm",
+                name: "Sampling Theorem & Quantization SNR",
+                questions: [
+                  {
+                    q: "A bandlimited signal has a maximum frequency of $4\\text{ kHz}$. What is the minimum Nyquist sampling rate?",
+                    o: ["$2\\text{ kHz}$", "$4\\text{ kHz}$", "$8\\text{ kHz}$", "$16\\text{ kHz}$"],
+                    a: 2,
+                    e: "By the Nyquist sampling theorem, $f_s \\ge 2f_m = 2 \\times 4\\text{ kHz} = 8\\text{ kHz}$.",
+                    n: "Standard voice telephony bandlimits speech to $3.4\\text{ kHz}$ and samples at $8\\text{ kHz}$ to leave a guard band against aliasing."
+                  },
+                  {
+                    q: "For a uniform $n$-bit PCM quantizer with a sinusoidal input, increasing $n$ by $1$ bit improves the signal-to-quantization-noise ratio (SQNR) by approximately:",
+                    o: ["$3\\text{ dB}$", "$6\\text{ dB}$", "$10\\text{ dB}$", "$12\\text{ dB}$"],
+                    a: 1,
+                    e: "For uniform PCM with full-scale sinusoid, $\\text{SQNR}_{\\text{dB}} \\approx 6.02n + 1.76\\text{ dB}$, so each additional bit adds $\\approx 6\\text{ dB}$.",
+                    n: "An 8-bit PCM voice channel achieves roughly $6.02(8) + 1.76 \\approx 49.9\\text{ dB}$ SQNR."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "digital-logic",
+        discipline: "Electronics Engineering",
+        dotClass: "bg-accent-sky",
+        code: "EX-502",
+        name: "Digital Logic & Microprocessors",
+        topics: [
+          {
+            id: "combinational",
+            name: "Combinational Circuits",
+            subtopics: [
+              {
+                id: "mux-decoder",
+                name: "Multiplexers & Decoders",
+                questions: [
+                  {
+                    q: "How many select lines are required for a $16 \\times 1$ multiplexer?",
+                    o: ["$2$", "$3$", "$4$", "$8$"],
+                    a: 2,
+                    e: "A $2^n \\times 1$ multiplexer requires $n$ select lines. Since $16 = 2^4$, $4$ select lines are needed.",
+                    n: "Any Boolean function of $n+1$ variables can be implemented using a $2^n \\times 1$ multiplexer by feeding $n$ variables to select lines."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: "sequential",
+            name: "Sequential Logic & FSMs",
+            subtopics: [
+              {
+                id: "flip-flops",
+                name: "Flip-Flops & Counters",
+                questions: [
+                  {
+                    q: "A $4$-bit ripple counter is driven by a $16\\text{ MHz}$ clock. What is the output frequency at the MSB?",
+                    o: ["$8\\text{ MHz}$", "$4\\text{ MHz}$", "$2\\text{ MHz}$", "$1\\text{ MHz}$"],
+                    a: 3,
+                    e: "A $4$-bit binary counter divides the clock frequency by $2^4 = 16$, so $f_{\\text{MSB}} = \\frac{16\\text{ MHz}}{16} = 1\\text{ MHz}$.",
+                    n: "Each flip-flop stage in an asynchronous ripple counter divides the incoming frequency by $2$."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeSubjectIndex = 0;
+    let expandedTopicIds = new Set(["am"]);
+    let activeTopicId = "am";
+    let activeSubtopicId = "dsb-fc-power";
+    let currentQIndex = 0;
+    // Keyed by `${subjectId}:${topicId}:${subtopicId}:${qIndex}` -> selected option index
+    const userAnswers = {};
+
+    const subjectSwitcher = document.getElementById("subject-switcher");
+    const topicsSidebar = document.getElementById("topics-sidebar");
+    const subjectCodePill = document.getElementById("subject-code-pill");
+    const subjectTitle = document.getElementById("subject-title");
+    const subtopicTotalBadge = document.getElementById("subtopic-total-badge");
+    const activeTopicLabel = document.getElementById("active-topic-label");
+    const activeSubtopicTitle = document.getElementById("active-subtopic-title");
+    const questionCounter = document.getElementById("question-counter");
+    const questionPills = document.getElementById("question-pills");
+    const questionStem = document.getElementById("question-stem");
+    const optionsList = document.getElementById("options-list");
+    const feedbackSection = document.getElementById("feedback-section");
+    const feedbackIcon = document.getElementById("feedback-icon");
+    const feedbackHeading = document.getElementById("feedback-heading");
+    const correctOptionBadge = document.getElementById("correct-option-badge");
+    const explanationBody = document.getElementById("explanation-body");
+    const studyNoteBox = document.getElementById("study-note-box");
+    const toggleNoteBtn = document.getElementById("toggle-note-btn");
+    const toggleNoteLabel = document.getElementById("toggle-note-label");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const nextBtnLabel = document.getElementById("next-btn-label");
+    const scorePill = document.getElementById("score-pill");
+    const progressBar = document.getElementById("progress-bar");
+    const resetSubtopicBtn = document.getElementById("reset-subtopic-btn");
+
+    function getActiveSubject() {
+      return SUBJECT_DATA[activeSubjectIndex];
+    }
+
+    function getActiveTopic() {
+      const subj = getActiveSubject();
+      return subj.topics.find((t) => t.id === activeTopicId) || subj.topics[0];
+    }
+
+    function getActiveSubtopic() {
+      const topic = getActiveTopic();
+      return topic.subtopics.find((st) => st.id === activeSubtopicId) || topic.subtopics[0];
+    }
+
+    function answerKey(qIdx) {
+      const subj = getActiveSubject();
+      const topic = getActiveTopic();
+      const sub = getActiveSubtopic();
+      return `${subj.id}:${topic.id}:${sub.id}:${qIdx}`;
+    }
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function populateSubjectSwitcher() {
+      subjectSwitcher.innerHTML = "";
+      SUBJECT_DATA.forEach((subj, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${subj.code} · ${subj.name}`;
+        if (idx === activeSubjectIndex) opt.selected = true;
+        subjectSwitcher.appendChild(opt);
+      });
+    }
+
+    function updateHeaderAndScore() {
+      const subj = getActiveSubject();
+      subjectCodePill.textContent = subj.code;
+      subjectTitle.textContent = subj.name;
+
+      const totalSubtopics = subj.topics.reduce((sum, t) => sum + t.subtopics.length, 0);
+      subtopicTotalBadge.textContent = `${totalSubtopics} subtopics`;
+
+      const keys = Object.keys(userAnswers);
+      let correctCount = 0;
+      keys.forEach((k) => {
+        const [sId, tId, stId, qIdxStr] = k.split(":");
+        const s = SUBJECT_DATA.find((x) => x.id === sId);
+        const t = s && s.topics.find((x) => x.id === tId);
+        const st = t && t.subtopics.find((x) => x.id === stId);
+        const q = st && st.questions[Number(qIdxStr)];
+        if (q && userAnswers[k] === q.a) correctCount++;
+      });
+      scorePill.textContent = `${correctCount} / ${keys.length} correct`;
+    }
+
+    function renderSidebar() {
+      const subj = getActiveSubject();
+      topicsSidebar.innerHTML = "";
+
+      subj.topics.forEach((topic, tIdx) => {
+        const isExpanded = expandedTopicIds.has(topic.id);
+        const isTopicActive = topic.id === activeTopicId;
+
+        const topicBox = document.createElement("div");
+        topicBox.className = "border-2 border-light-on-surface rounded-lg overflow-hidden bg-light-surface-container-lowest";
+
+        const topicHeaderBtn = document.createElement("button");
+        topicHeaderBtn.type = "button";
+        topicHeaderBtn.className = `w-full px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm text-left transition-colors duration-state-change ${
+          isTopicActive ? "bg-light-surface-variant" : "bg-light-surface-container-low hover:bg-light-surface-container"
+        }`;
+        topicHeaderBtn.innerHTML = `
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Topic ${tIdx + 1} · ${topic.subtopics.length} subtopics</span>
+            <span class="font-headline text-label-lg text-light-on-surface" data-design-text-token="label-lg">${topic.name}</span>
+          </div>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant shrink-0" aria-hidden="true">${isExpanded ? "expand_less" : "expand_more"}</span>
+        `;
+
+        topicHeaderBtn.addEventListener("click", () => {
+          if (expandedTopicIds.has(topic.id)) {
+            expandedTopicIds.delete(topic.id);
+          } else {
+            expandedTopicIds.add(topic.id);
+          }
+          renderSidebar();
+        });
+
+        topicBox.appendChild(topicHeaderBtn);
+
+        if (isExpanded) {
+          const subList = document.createElement("div");
+          subList.className = "p-gutter-xs flex flex-col gap-gutter-xs border-t border-light-outline-variant bg-light-surface-container-lowest";
+
+          topic.subtopics.forEach((sub) => {
+            const isSubActive = topic.id === activeTopicId && sub.id === activeSubtopicId;
+            const subBtn = document.createElement("button");
+            subBtn.type = "button";
+            subBtn.className = isSubActive
+              ? "w-full text-left px-gutter-sm py-gutter-sm rounded-md bg-light-primary text-light-on-primary flex items-center justify-between gap-gutter-sm transition-colors duration-state-change"
+              : "w-full text-left px-gutter-sm py-gutter-sm rounded-md hover:bg-light-surface-container-low text-light-on-surface flex items-center justify-between gap-gutter-sm transition-colors duration-state-change";
+
+            subBtn.innerHTML = `
+              <span class="font-label text-label-md ${isSubActive ? "text-light-on-primary" : "text-light-on-surface"}" data-design-text-token="label-md">${sub.name}</span>
+              <span class="font-mono text-mono-sm shrink-0 tabular-nums ${isSubActive ? "text-light-on-primary" : "text-light-on-surface-variant"}" data-design-text-token="mono-sm">${sub.questions.length} Qs</span>
+            `;
+
+            subBtn.addEventListener("click", () => {
+              activeTopicId = topic.id;
+              activeSubtopicId = sub.id;
+              currentQIndex = 0;
+              renderSidebar();
+              renderQuestion();
+            });
+
+            subList.appendChild(subBtn);
+          });
+
+          topicBox.appendChild(subList);
+        }
+
+        topicsSidebar.appendChild(topicBox);
+      });
+    }
+
+    function renderQuestion() {
+      const topic = getActiveTopic();
+      const sub = getActiveSubtopic();
+      const questions = sub.questions;
+      if (currentQIndex >= questions.length) currentQIndex = 0;
+      const qObj = questions[currentQIndex];
+
+      activeTopicLabel.textContent = `Topic: ${topic.name}`;
+      activeSubtopicTitle.textContent = sub.name;
+      const qNum = String(currentQIndex + 1).padStart(2, "0");
+      const qTotal = String(questions.length).padStart(2, "0");
+      questionCounter.textContent = `Q ${qNum} / ${qTotal}`;
+
+      const pct = Math.round(((currentQIndex + 1) / questions.length) * 100);
+      progressBar.style.width = `${pct}%`;
+
+      // Question number pills
+      questionPills.innerHTML = "";
+      questions.forEach((_, idx) => {
+        const key = answerKey(idx);
+        const answered = userAnswers[key] !== undefined;
+        const isCorrect = answered && userAnswers[key] === questions[idx].a;
+        const isCurrent = idx === currentQIndex;
+
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.textContent = idx + 1;
+        let cls = "w-8 h-8 rounded-md font-mono text-mono-sm tabular-nums border-2 transition-colors duration-state-change ";
+        if (isCurrent) {
+          cls += "border-light-primary bg-light-primary text-light-on-primary";
+        } else if (answered && isCorrect) {
+          cls += "border-success bg-success-container text-on-success-container";
+        } else if (answered && !isCorrect) {
+          cls += "border-light-error bg-light-error-container text-light-on-error-container";
+        } else {
+          cls += "border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-on-surface";
+        }
+        pill.className = cls;
+        pill.addEventListener("click", () => {
+          currentQIndex = idx;
+          renderQuestion();
+        });
+        questionPills.appendChild(pill);
+      });
+
+      // Stem
+      questionStem.textContent = qObj.q;
+
+      // Options
+      const letters = ["A", "B", "C", "D", "E"];
+      const selectedIdx = userAnswers[answerKey(currentQIndex)];
+      const isAnswered = selectedIdx !== undefined;
+
+      optionsList.innerHTML = "";
+      qObj.o.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", selectedIdx === idx ? "true" : "false");
+
+        let rowClass = "w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg border-2 transition-all duration-state-change ";
+        let badgeClass = "inline-flex items-center justify-center w-8 h-8 rounded-sm font-mono text-mono-md shrink-0 border ";
+
+        if (!isAnswered) {
+          rowClass += "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:bg-light-surface-container-low";
+          badgeClass += "border-light-outline-variant bg-light-surface-container text-light-on-surface";
+        } else if (idx === qObj.a) {
+          rowClass += "border-success bg-success-container";
+          badgeClass += "border-on-success-container bg-success text-on-success";
+        } else if (idx === selectedIdx) {
+          rowClass += "border-light-error bg-light-error-container";
+          badgeClass += "border-light-on-error-container bg-light-error text-light-on-error";
+        } else {
+          rowClass += "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
+          badgeClass += "border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
+        }
+
+        btn.className = rowClass;
+        btn.innerHTML = `
+          <span class="${badgeClass}" data-design-text-token="mono-md">${letters[idx]}</span>
+          <span class="flex-1 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          userAnswers[answerKey(currentQIndex)] = idx;
+          updateHeaderAndScore();
+          renderQuestion();
+        });
+
+        optionsList.appendChild(btn);
+      });
+
+      // Explanation + Note
+      if (isAnswered) {
+        const isCorrect = selectedIdx === qObj.a;
+        feedbackSection.classList.remove("hidden");
+        feedbackIcon.textContent = isCorrect ? "check_circle" : "info";
+        feedbackIcon.className = `material-symbols-outlined text-title-md ${isCorrect ? "text-success" : "text-light-error"}`;
+        feedbackHeading.textContent = isCorrect ? "Correct!" : "Review Explanation";
+        correctOptionBadge.textContent = `Answer: ${letters[qObj.a]}`;
+        explanationBody.textContent = qObj.e;
+        studyNoteBox.textContent = qObj.n;
+        studyNoteBox.classList.add("hidden");
+        toggleNoteLabel.textContent = "Show Note";
+      } else {
+        feedbackSection.classList.add("hidden");
+      }
+
+      // Prev / Next buttons
+      prevBtn.disabled = currentQIndex === 0;
+      const isLastQuestion = currentQIndex === questions.length - 1;
+      nextBtnLabel.textContent = isLastQuestion ? "Next Subtopic" : "Next Question";
+
+      updateHeaderAndScore();
+      renderMathIn(document.getElementById("question-card"));
+      renderMathIn(feedbackSection);
+    }
+
+    subjectSwitcher.addEventListener("change", (e) => {
+      activeSubjectIndex = Number(e.target.value);
+      const subj = getActiveSubject();
+      activeTopicId = subj.topics[0].id;
+      expandedTopicIds = new Set([activeTopicId]);
+      activeSubtopicId = subj.topics[0].subtopics[0].id;
+      currentQIndex = 0;
+      renderSidebar();
+      renderQuestion();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentQIndex > 0) {
+        currentQIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const subj = getActiveSubject();
+      const topic = getActiveTopic();
+      const sub = getActiveSubtopic();
+      if (currentQIndex < sub.questions.length - 1) {
+        currentQIndex++;
+        renderQuestion();
+        return;
+      }
+      // Advance to next subtopic in the subject
+      const flat = [];
+      subj.topics.forEach((t) => t.subtopics.forEach((st) => flat.push({ tId: t.id, stId: st.id })));
+      const curIdx = flat.findIndex((x) => x.tId === topic.id && x.stId === sub.id);
+      const next = flat[(curIdx + 1) % flat.length];
+      activeTopicId = next.tId;
+      expandedTopicIds.add(next.tId);
+      activeSubtopicId = next.stId;
+      currentQIndex = 0;
+      renderSidebar();
+      renderQuestion();
+    });
+
+    toggleNoteBtn.addEventListener("click", () => {
+      const hidden = studyNoteBox.classList.toggle("hidden");
+      toggleNoteLabel.textContent = hidden ? "Show Note" : "Hide Note";
+      if (!hidden) renderMathIn(studyNoteBox);
+    });
+
+    resetSubtopicBtn.addEventListener("click", () => {
+      const sub = getActiveSubtopic();
+      sub.questions.forEach((_, idx) => {
+        delete userAnswers[answerKey(idx)];
+      });
+      currentQIndex = 0;
+      renderQuestion();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      populateSubjectSwitcher();
+      renderSidebar();
+      renderQuestion();
+    });
+  </script>
+
+
+</body></html>
