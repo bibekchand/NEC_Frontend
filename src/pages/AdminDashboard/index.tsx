@@ -1,12 +1,14 @@
 import {
 	ArrowLeft,
 	ArrowRightFromSquare,
+	ArrowRotateRight,
 	BookOpen,
 	Books,
 	CircleCheck,
 	CircleExclamation,
 	CirclePlus,
 	CloudArrowUpIn,
+	Envelope,
 	FileArrowUp,
 	FileCode,
 	FolderTree,
@@ -19,6 +21,8 @@ import {
 	type FormEvent,
 	type ReactNode,
 	type SVGProps,
+	useCallback,
+	useEffect,
 	useState,
 } from "react";
 import { Link, useNavigate } from "react-router";
@@ -26,11 +30,25 @@ import api from "../../api/axios";
 import necPrepLogo from "../../assets/common/nec-prep-logo.png";
 import type { Subject } from "../../services/syllabus";
 
-type TabKey = "mcqs" | "syllabus" | "subjects" | "topics" | "lookup";
+type TabKey =
+	| "mcqs"
+	| "syllabus"
+	| "subjects"
+	| "topics"
+	| "lookup"
+	| "messages";
 type StatusType = "success" | "error";
 type Status = { type: StatusType; message: string } | null;
 type LookupState = { code: string; title: string; subjects: Subject[] };
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+type ContactMessageRecord = {
+	id: number;
+	name: string;
+	email: string;
+	message: string;
+	is_read: boolean;
+	created_at: string;
+};
 
 const SAMPLE_MCQS = {
 	mcqs: [
@@ -67,7 +85,17 @@ const TABS: { key: TabKey; label: string; icon: IconComponent }[] = [
 	{ key: "subjects", label: "Subjects", icon: Books },
 	{ key: "topics", label: "Topics & Subtopics", icon: FolderTree },
 	{ key: "lookup", label: "Lookup by Code", icon: Magnifier },
+	{ key: "messages", label: "Messages", icon: Envelope },
 ];
+
+function formatContactDate(value: string): string {
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return value;
+	return date.toLocaleString(undefined, {
+		dateStyle: "medium",
+		timeStyle: "short",
+	});
+}
 
 function getMcqCount(parsed: unknown): number {
 	if (
@@ -278,6 +306,79 @@ export default function AdminDashboard() {
 	const [lookup, setLookup] = useState<LookupState | null>(null);
 	const [lookupError, setLookupError] = useState<string | null>(null);
 	const [lookupLoading, setLookupLoading] = useState(false);
+
+	// Contact messages state
+	const [messages, setMessages] = useState<ContactMessageRecord[]>([]);
+	const [messagesStatus, setMessagesStatus] = useState<Status>(null);
+	const [messagesLoading, setMessagesLoading] = useState(false);
+	const [messageActionId, setMessageActionId] = useState<number | null>(null);
+
+	const loadMessages = useCallback(async () => {
+		setMessagesLoading(true);
+		setMessagesStatus(null);
+		try {
+			const { data } = await api.get<ContactMessageRecord[]>("/contact");
+			setMessages(data);
+		} catch (err: unknown) {
+			setMessagesStatus({
+				type: "error",
+				message: getErrorMessage(err, "Failed to load contact messages."),
+			});
+		} finally {
+			setMessagesLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		if (activeTab === "messages") {
+			void loadMessages();
+		}
+	}, [activeTab, loadMessages]);
+
+	async function handleToggleMessageRead(message: ContactMessageRecord) {
+		setMessageActionId(message.id);
+		try {
+			const { data } = await api.patch<ContactMessageRecord>(
+				`/contact/${message.id}`,
+				{ is_read: !message.is_read },
+			);
+			setMessages((current) =>
+				current.map((item) => (item.id === message.id ? data : item)),
+			);
+		} catch (err: unknown) {
+			setMessagesStatus({
+				type: "error",
+				message: getErrorMessage(err, "Failed to update the message."),
+			});
+		} finally {
+			setMessageActionId(null);
+		}
+	}
+
+	async function handleDeleteMessage(message: ContactMessageRecord) {
+		const confirmed = window.confirm(
+			`Delete the message from ${message.name}? This cannot be undone.`,
+		);
+		if (!confirmed) return;
+		setMessageActionId(message.id);
+		try {
+			await api.delete(`/contact/${message.id}`);
+			setMessages((current) =>
+				current.filter((item) => item.id !== message.id),
+			);
+			setMessagesStatus({
+				type: "success",
+				message: "Message deleted.",
+			});
+		} catch (err: unknown) {
+			setMessagesStatus({
+				type: "error",
+				message: getErrorMessage(err, "Failed to delete the message."),
+			});
+		} finally {
+			setMessageActionId(null);
+		}
+	}
 
 	function handleSignOut() {
 		localStorage.removeItem("token");
@@ -576,6 +677,9 @@ export default function AdminDashboard() {
 	}
 
 	const lookupSubjectCount = lookup?.subjects.length ?? 0;
+	const unreadMessageCount = messages.filter(
+		(message) => !message.is_read,
+	).length;
 
 	return (
 		<div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
@@ -1146,6 +1250,135 @@ export default function AdminDashboard() {
 								)}
 							</div>
 						)}
+					</section>
+				)}
+
+				{activeTab === "messages" && (
+					<section
+						id="panel-messages"
+						role="tabpanel"
+						className="flex flex-col gap-gutter-lg"
+					>
+						<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+							<div className="flex flex-wrap items-start justify-between gap-gutter-md">
+								<div className="flex flex-col gap-gutter-xs">
+									<h2 className="font-headline text-title-md text-light-on-surface">
+										Contact Messages
+									</h2>
+									<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+										Messages submitted through the public contact form.
+									</p>
+								</div>
+								<div className="flex flex-wrap items-center gap-gutter-sm">
+									<span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-mono text-mono-sm text-light-primary-container">
+										{unreadMessageCount} unread · {messages.length} total
+									</span>
+									<button
+										type="button"
+										onClick={() => void loadMessages()}
+										disabled={messagesLoading}
+										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change disabled:opacity-60"
+									>
+										<ArrowRotateRight
+											width={18}
+											height={18}
+											aria-hidden="true"
+										/>
+										<span>{messagesLoading ? "Refreshing..." : "Refresh"}</span>
+									</button>
+								</div>
+							</div>
+
+							<StatusBanner status={messagesStatus} />
+
+							{messagesLoading && messages.length === 0 ? (
+								<p className="font-body text-body-sm text-light-on-surface-variant">
+									Loading messages...
+								</p>
+							) : messages.length === 0 ? (
+								<p className="font-body text-body-sm text-light-on-surface-variant">
+									No messages yet. New contact form submissions will appear
+									here.
+								</p>
+							) : (
+								<div className="flex flex-col gap-gutter-md">
+									{messages.map((message) => {
+										const busy = messageActionId === message.id;
+										return (
+											<article
+												key={message.id}
+												className={`rounded-lg border-2 p-gutter-md flex flex-col gap-gutter-sm ${
+													message.is_read
+														? "border-light-on-surface bg-light-surface-container-low"
+														: "border-light-primary bg-light-surface-container"
+												}`}
+											>
+												<header className="flex flex-wrap items-start justify-between gap-gutter-sm">
+													<div className="flex min-w-0 flex-col gap-gutter-xs">
+														<div className="flex flex-wrap items-center gap-gutter-sm">
+															<span className="font-headline text-title-md text-light-on-surface">
+																{message.name}
+															</span>
+															{!message.is_read && (
+																<span className="inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+																	New
+																</span>
+															)}
+														</div>
+														<a
+															href={`mailto:${message.email}`}
+															className="font-mono text-mono-sm text-light-primary-container hover:underline"
+														>
+															{message.email}
+														</a>
+													</div>
+													<span className="font-body text-body-sm text-light-on-surface-variant">
+														{formatContactDate(message.created_at)}
+													</span>
+												</header>
+
+												<p className="whitespace-pre-wrap font-body text-body-sm text-light-on-surface">
+													{message.message}
+												</p>
+
+												<div className="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+													<button
+														type="button"
+														onClick={() =>
+															void handleToggleMessageRead(message)
+														}
+														disabled={busy}
+														className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change disabled:opacity-60"
+													>
+														<Envelope
+															width={16}
+															height={16}
+															aria-hidden="true"
+														/>
+														<span>
+															{message.is_read ? "Mark unread" : "Mark read"}
+														</span>
+													</button>
+													<button
+														type="button"
+														onClick={() => void handleDeleteMessage(message)}
+														disabled={busy}
+														className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 transition-colors duration-state-change disabled:opacity-60"
+													>
+														<TrashBin
+															width={16}
+															height={16}
+															aria-hidden="true"
+														/>
+														<span>{busy ? "Working..." : "Delete"}</span>
+													</button>
+												</div>
+											</article>
+										);
+									})}
+								</div>
+							)}
+						</div>
 					</section>
 				)}
 			</main>

@@ -8,6 +8,7 @@ import {
 	PaperPlane,
 } from "@gravity-ui/icons";
 import { type FormEvent, useState } from "react";
+import api from "../../api/axios";
 import contactMascot from "../../assets/pages/contact/contact-mascot.png";
 
 const fieldClass =
@@ -51,12 +52,48 @@ const connectLinks = [
 ];
 
 export default function Contact() {
-	const [sent, setSent] = useState(false);
+	const [status, setStatus] = useState<{
+		type: "success" | "error";
+		message: string;
+	} | null>(null);
+	const [sending, setSending] = useState(false);
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		event.currentTarget.reset();
-		setSent(true);
+		const form = event.currentTarget;
+		const formData = new FormData(form);
+		const name = String(formData.get("name") ?? "").trim();
+		const email = String(formData.get("email") ?? "").trim();
+		const message = String(formData.get("message") ?? "").trim();
+
+		if (!name || !email || !message) {
+			setStatus({
+				type: "error",
+				message: "Please fill in every field before sending.",
+			});
+			return;
+		}
+
+		setSending(true);
+		setStatus(null);
+		try {
+			await api.post("/contact", { name, email, message });
+			form.reset();
+			setStatus({
+				type: "success",
+				message: "Message sent! We will reply soon.",
+			});
+		} catch (err: unknown) {
+			const detail = (err as { response?: { data?: { detail?: unknown } } })
+				?.response?.data?.detail;
+			const fallbackMessage =
+				typeof detail === "string"
+					? detail
+					: "Could not send your message. Please try again.";
+			setStatus({ type: "error", message: fallbackMessage });
+		} finally {
+			setSending(false);
+		}
 	};
 
 	return (
@@ -90,6 +127,7 @@ export default function Contact() {
 									name="name"
 									type="text"
 									required
+									maxLength={120}
 									placeholder="Ram Shah"
 									className={fieldClass}
 								/>
@@ -103,6 +141,7 @@ export default function Contact() {
 									name="email"
 									type="email"
 									required
+									maxLength={255}
 									placeholder="ram@example.edu.np"
 									className={fieldClass}
 								/>
@@ -118,28 +157,32 @@ export default function Contact() {
 								name="message"
 								rows={4}
 								required
+								maxLength={5000}
 								placeholder="Share question feedback, syllabus requests, or anything else..."
 								className={fieldClass}
 							/>
 						</div>
 
 						<div className="flex items-center justify-between gap-gutter-md pt-gutter-xs">
-							<span
-								role="status"
-								aria-live="polite"
-								className={
-									sent
-										? "font-body text-body-sm text-success"
-										: "hidden font-body text-body-sm text-success"
-								}
-							>
-								Message sent! We will reply soon.
-							</span>
+							{status && (
+								<span
+									role="status"
+									aria-live="polite"
+									className={
+										status.type === "success"
+											? "font-body text-body-sm text-success"
+											: "font-body text-body-sm text-light-error"
+									}
+								>
+									{status.message}
+								</span>
+							)}
 							<button
 								type="submit"
-								className="ml-auto inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+								disabled={sending}
+								className="ml-auto inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
 							>
-								<span>Send Message</span>
+								<span>{sending ? "Sending..." : "Send Message"}</span>
 								<PaperPlane className="h-4 w-4" aria-hidden="true" />
 							</button>
 						</div>
