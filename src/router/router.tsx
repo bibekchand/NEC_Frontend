@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import AppLayout from "../components/AppLayout";
 import About from "../pages/About";
+import Admin from "../pages/Admin";
 import Contact from "../pages/Contact";
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
 				Component: NotFound,
 			},
 		],
+	},
+	{
+		path: "/admin",
+		Component: Admin,
 	},
 ]);
 
