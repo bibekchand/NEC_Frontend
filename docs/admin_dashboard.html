@@ -187,7 +187,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-2 border-light-on-surface">
       <div class="max-w-5xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-sm">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlur5LH5Av5AoAUEe5rPuf1397sIMyu3VxfZigZTSe-x-G_LSUsJPqNBUoelASJ5a27hqh5o26r2MaPtxK9NPCnRChw_jDUbd86shbOlqx1qwwwo-2yhNCSukRZ7yR49whGw3uUX9obUhGwWWNQrtIgtEddN5dnlIioHcFMCOp01tptIAYLvRFIXuDPUkm-24YeOsiaKR-7RxPe11uJdyEXYlgRS2rU3v3I2ZQxPNRPD9vi-iMv-ZfqlL26C_AJv7GiCErLRA" alt="Er. License Prep icon" class="w-10 h-10 object-contain shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnzcqdAipdnUM0J-zuFM5I34oO_gU1gRjfPPU6fhRAo_Pf2F4kR2fxUjDE7oLWuFzhotOwvkQyZIbE0EIsDmTdxS_4e6XgGQ19QlZ04KBc6LykClqcDGruSlc5LPTLd7zX06qSoMUWvVCvIZTIS4mWd0AJaAW8w-mLPpvM8F0MgCbRV9kQs5fsbh9DJn3pwVQFkWA8sRpWKyJCzxRSSLbyp2QPBicOs5GsSz3OcMUcQGgUOrmkJVV3zkio1dWMNK30tAEeVf4" alt="Er. License Prep icon" class="w-10 h-10 object-contain shrink-0">
           <span class="font-brand text-headline-md text-light-on-surface" data-design-text-token="headline-md">Er. License Prep</span>
           <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border-2 border-light-on-surface font-label text-label-sm text-light-primary-container" data-design-text-token="label-sm">
             Admin
@@ -208,20 +208,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Main Dashboard: Direct JSON MCQ Uploader Only -->
-    <main class="flex-1 w-full max-w-5xl mx-auto px-page-margin py-section flex flex-col justify-center">
-      <section class="w-full max-w-3xl mx-auto flex flex-col gap-gutter-lg">
+    <!-- Main Dashboard -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-page-margin py-section flex flex-col gap-gutter-lg">
+
+      <!-- Page Header + Section Tabs -->
+      <section class="flex flex-col gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
-            Add MCQs via JSON
+            Admin Dashboard
           </h1>
           <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">
-            Paste your MCQ JSON array below and send it directly to the backend.
+            Upload MCQ JSON batches, manage syllabi, subjects, topics, and subtopics by code, or inspect a syllabus structure.
           </p>
         </div>
 
+        <!-- Admin Navigation Tabs -->
+        <div role="tablist" aria-label="Admin sections" class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" role="tab" aria-selected="true" data-tab="mcqs" class="admin-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface shadow-cartoon-primary bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">data_object</span>
+            <span data-design-text-token="label-md">Add MCQs</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab="syllabus" class="admin-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md">Syllabus</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab="subjects" class="admin-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">library_books</span>
+            <span data-design-text-token="label-md">Subjects</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab="topics" class="admin-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-md">Topics &amp; Subtopics</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" data-tab="lookup" class="admin-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">search</span>
+            <span data-design-text-token="label-md">Lookup by Code</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab Panel 1: MCQs (JSON) -->
+      <section id="panel-mcqs" role="tabpanel" class="admin-panel flex flex-col gap-gutter-md">
         <form id="mcq-upload-form" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
-          <!-- Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
             <label for="mcq-json-input" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">
               MCQ JSON Payload
@@ -245,8 +277,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- JSON Textarea -->
-          <textarea id="mcq-json-input" rows="16" spellcheck="false" placeholder="{
+          <textarea id="mcq-json-input" rows="15" spellcheck="false" placeholder="{
   &#34;mcqs&#34;: [
     {
       &#34;subtopic_id&#34;: 0,
@@ -261,13 +292,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   ]
 }" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"></textarea>
 
-          <!-- Validation / Status Feedback -->
           <div id="json-status-box" class="hidden rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
             <span id="json-status-icon" class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">check_circle</span>
             <span id="json-status-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
           </div>
 
-          <!-- Submit Footer -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
             <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">
               <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant text-light-primary-container font-bold">POST</span>
@@ -281,19 +310,402 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </form>
       </section>
+
+      <!-- Tab Panel 2: Syllabus (Add & Delete by Code) -->
+      <section id="panel-syllabus" role="tabpanel" class="admin-panel hidden grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
+        <!-- Add Syllabus -->
+        <form id="add-syllabus-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Syllabus</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">POST /api/admin/syllabus</span>
+          </div>
+
+          <div>
+            <label for="add-syllabus-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Syllabus Code</label>
+            <input id="add-syllabus-code" type="text" required placeholder="e.g. EC-2080" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-syllabus-name" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Discipline / Syllabus Title</label>
+            <input id="add-syllabus-name" type="text" required placeholder="e.g. Electronics &amp; Communication" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">Add Syllabus</span>
+          </button>
+        </form>
+
+        <!-- Delete Syllabus -->
+        <form id="delete-syllabus-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Delete Syllabus</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-error-container font-mono text-mono-sm text-light-on-error-container font-bold" data-design-text-token="mono-sm">DELETE /api/admin/syllabus/{code}</span>
+          </div>
+
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Remove an existing syllabus and its linked structure by entering its syllabus code.
+          </p>
+
+          <div>
+            <label for="delete-syllabus-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Syllabus Code</label>
+            <input id="delete-syllabus-code" type="text" required placeholder="e.g. EC-2080" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-error focus:ring-light-error">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error border-2 border-light-on-surface shadow-cartoon-sm font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md">Delete Syllabus</span>
+          </button>
+        </form>
+
+        <!-- Add Syllabus PDF Link -->
+        <form id="add-syllabus-pdf-form" class="md:col-span-2 bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Syllabus PDF Link</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">POST /api/admin/syllabus/{code}/pdf</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-end">
+            <div>
+              <label for="pdf-syllabus-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Syllabus Code</label>
+              <input id="pdf-syllabus-code" type="text" required placeholder="e.g. EC-2080" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="pdf-syllabus-url" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Official Syllabus PDF URL</label>
+              <input id="pdf-syllabus-url" type="url" required placeholder="https://nec.gov.np/uploads/syllabus/EC-2080.pdf" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+            </div>
+          </div>
+
+          <button type="submit" class="self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">picture_as_pdf</span>
+            <span data-design-text-token="label-md">Save PDF Link</span>
+          </button>
+        </form>
+
+        <div id="syllabus-status-box" class="hidden md:col-span-2 rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span id="syllabus-status-icon" class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">check_circle</span>
+          <span id="syllabus-status-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+        </div>
+      </section>
+
+      <!-- Tab Panel 3: Subjects (Add & Delete by Subject Code) -->
+      <section id="panel-subjects" role="tabpanel" class="admin-panel hidden grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
+        <!-- Add Subject -->
+        <form id="add-subject-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Subject</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">POST /api/admin/subjects</span>
+          </div>
+
+          <div>
+            <label for="add-subject-syllabus-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Parent Syllabus Code</label>
+            <input id="add-subject-syllabus-code" type="text" required placeholder="e.g. EC-2080" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-subject-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subject Code</label>
+            <input id="add-subject-code" type="text" required placeholder="e.g. EX-652" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-subject-name" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subject Name</label>
+            <input id="add-subject-name" type="text" required placeholder="e.g. Communication Systems" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">Add Subject</span>
+          </button>
+        </form>
+
+        <!-- Delete Subject -->
+        <form id="delete-subject-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Delete Subject</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-error-container font-mono text-mono-sm text-light-on-error-container font-bold" data-design-text-token="mono-sm">DELETE /api/admin/subjects/{code}</span>
+          </div>
+
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Delete a subject and its nested topics using its subject code.
+          </p>
+
+          <div>
+            <label for="delete-subject-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subject Code</label>
+            <input id="delete-subject-code" type="text" required placeholder="e.g. EX-652" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-error focus:ring-light-error">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error border-2 border-light-on-surface shadow-cartoon-sm font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md">Delete Subject</span>
+          </button>
+        </form>
+
+        <div id="subject-status-box" class="hidden md:col-span-2 rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span id="subject-status-icon" class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">check_circle</span>
+          <span id="subject-status-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+        </div>
+      </section>
+
+      <!-- Tab Panel 4: Topics & Subtopics (Add & Delete by Code) -->
+      <section id="panel-topics" role="tabpanel" class="admin-panel hidden grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
+        <!-- Add Topic -->
+        <form id="add-topic-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Topic</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">POST /api/admin/topics</span>
+          </div>
+
+          <div>
+            <label for="add-topic-subject-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Parent Subject Code</label>
+            <input id="add-topic-subject-code" type="text" required placeholder="e.g. EX-652" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-topic-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Topic Code</label>
+            <input id="add-topic-code" type="text" required placeholder="e.g. EX-652-T1" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-topic-name" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Topic Title</label>
+            <input id="add-topic-name" type="text" required placeholder="e.g. Amplitude Modulation" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">Add Topic</span>
+          </button>
+        </form>
+
+        <!-- Delete Topic -->
+        <form id="delete-topic-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Delete Topic</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-error-container font-mono text-mono-sm text-light-on-error-container font-bold" data-design-text-token="mono-sm">DELETE /api/admin/topics/{code}</span>
+          </div>
+
+          <div>
+            <label for="delete-topic-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Topic Code</label>
+            <input id="delete-topic-code" type="text" required placeholder="e.g. EX-652-T1" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-error focus:ring-light-error">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error border-2 border-light-on-surface shadow-cartoon-sm font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md">Delete Topic</span>
+          </button>
+        </form>
+
+        <!-- Add Subtopic -->
+        <form id="add-subtopic-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Add Subtopic</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">POST /api/admin/subtopics</span>
+          </div>
+
+          <div>
+            <label for="add-subtopic-topic-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Parent Topic Code</label>
+            <input id="add-subtopic-topic-code" type="text" required placeholder="e.g. EX-652-T1" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-subtopic-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subtopic Code</label>
+            <input id="add-subtopic-code" type="text" required placeholder="e.g. EX-652-T1-S1" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <div>
+            <label for="add-subtopic-name" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subtopic Title</label>
+            <input id="add-subtopic-name" type="text" required placeholder="e.g. DSB-SC &amp; SSB Modulation" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">Add Subtopic</span>
+          </button>
+        </form>
+
+        <!-- Delete Subtopic -->
+        <form id="delete-subtopic-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Delete Subtopic</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-error-container font-mono text-mono-sm text-light-on-error-container font-bold" data-design-text-token="mono-sm">DELETE /api/admin/subtopics/{code}</span>
+          </div>
+
+          <div>
+            <label for="delete-subtopic-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Subtopic Code</label>
+            <input id="delete-subtopic-code" type="text" required placeholder="e.g. EX-652-T1-S1" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-error focus:ring-light-error">
+          </div>
+
+          <button type="submit" class="mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error border-2 border-light-on-surface shadow-cartoon-sm font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">delete</span>
+            <span data-design-text-token="label-md">Delete Subtopic</span>
+          </button>
+        </form>
+
+        <div id="topic-status-box" class="hidden md:col-span-2 rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+          <span id="topic-status-icon" class="material-symbols-outlined text-label-lg shrink-0" aria-hidden="true">check_circle</span>
+          <span id="topic-status-text" class="font-body text-body-sm" data-design-text-token="body-sm"></span>
+        </div>
+      </section>
+
+      <!-- Tab Panel 5: Get Subjects & Topics by Syllabus Code -->
+      <section id="panel-lookup" role="tabpanel" class="admin-panel hidden flex flex-col gap-gutter-lg">
+        <form id="lookup-form" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Get Subjects &amp; Topics by Syllabus Code</h2>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold" data-design-text-token="mono-sm">GET /api/admin/syllabus/{code}</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-md">
+            <div class="flex-1">
+              <label for="lookup-syllabus-code" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs" data-design-text-token="label-sm">Syllabus Code</label>
+              <input id="lookup-syllabus-code" type="text" required value="EC-2080" placeholder="e.g. EC-2080 or CE-2080" class="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary">
+            </div>
+
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">search</span>
+              <span data-design-text-token="label-md">Fetch Structure</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Lookup Results Container -->
+        <div id="lookup-results" class="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <div>
+              <span class="font-mono text-mono-sm text-light-primary-container font-bold" id="lookup-result-code" data-design-text-token="mono-sm">EC-2080</span>
+              <h3 class="font-headline text-title-md text-light-on-surface" id="lookup-result-title" data-design-text-token="title-md">Electronics &amp; Communication</h3>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" id="lookup-result-count" data-design-text-token="mono-sm">2 Subjects</span>
+          </div>
+
+          <div id="lookup-tree" class="flex flex-col gap-gutter-md"></div>
+        </div>
+      </section>
+
     </main>
 
   </div>
 
   <script>
+    // In-memory syllabus store for interactive demo
+    const syllabusStore = {
+      "EC-2080": {
+        title: "Electronics & Communication",
+        subjects: [
+          {
+            code: "EX-652",
+            name: "Communication Systems",
+            topics: [
+              {
+                code: "EX-652-T1",
+                name: "Amplitude Modulation",
+                subtopics: [
+                  { code: "EX-652-T1-S1", name: "DSB-FC Power & Bandwidth" },
+                  { code: "EX-652-T1-S2", name: "DSB-SC & SSB Modulation" }
+                ]
+              },
+              {
+                code: "EX-652-T2",
+                name: "Digital Signal Processing",
+                subtopics: [
+                  { code: "EX-652-T2-S1", name: "Z-Transform & Stability" }
+                ]
+              }
+            ]
+          },
+          {
+            code: "EX-601",
+            name: "Microprocessors & Embedded Systems",
+            topics: [
+              {
+                code: "EX-601-T1",
+                name: "8085 & 8086 Architecture",
+                subtopics: [
+                  { code: "EX-601-T1-S1", name: "Addressing Modes & Interrupts" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "CE-2080": {
+        title: "Civil Engineering",
+        subjects: [
+          {
+            code: "CE-501",
+            name: "Structural Analysis",
+            topics: [
+              {
+                code: "CE-501-T1",
+                name: "Bending Moment & Shear Force",
+                subtopics: [
+                  { code: "CE-501-T1-S1", name: "Simply Supported & Cantilever Beams" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Tab switching
+    const tabs = document.querySelectorAll(".admin-tab");
+    const panels = document.querySelectorAll(".admin-panel");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        tabs.forEach((t) => {
+          const isActive = t.dataset.tab === target;
+          t.setAttribute("aria-selected", isActive ? "true" : "false");
+          if (isActive) {
+            t.classList.add("bg-light-primary", "text-light-on-primary", "shadow-cartoon-primary");
+            t.classList.remove("bg-light-surface-container-lowest", "text-light-on-surface", "shadow-cartoon-sm", "hover:bg-light-surface-container-low");
+          } else {
+            t.classList.remove("bg-light-primary", "text-light-on-primary", "shadow-cartoon-primary");
+            t.classList.add("bg-light-surface-container-lowest", "text-light-on-surface", "shadow-cartoon-sm", "hover:bg-light-surface-container-low");
+          }
+        });
+
+        panels.forEach((panel) => {
+          if (panel.id === `panel-${target}`) {
+            panel.classList.remove("hidden");
+          } else {
+            panel.classList.add("hidden");
+          }
+        });
+      });
+    });
+
+    function showBanner(boxId, iconId, textId, type, message) {
+      const box = document.getElementById(boxId);
+      const icon = document.getElementById(iconId);
+      const text = document.getElementById(textId);
+      box.classList.remove(
+        "hidden",
+        "border-success",
+        "bg-success-container",
+        "text-on-success-container",
+        "border-light-error",
+        "bg-light-error-container",
+        "text-light-on-error-container"
+      );
+      if (type === "success") {
+        box.classList.add("border-success", "bg-success-container", "text-on-success-container");
+        icon.textContent = "check_circle";
+      } else {
+        box.classList.add("border-light-error", "bg-light-error-container", "text-light-on-error-container");
+        icon.textContent = "error";
+      }
+      text.textContent = message;
+    }
+
+    // MCQs JSON Panel
     const mcqForm = document.getElementById("mcq-upload-form");
     const mcqInput = document.getElementById("mcq-json-input");
     const loadSampleBtn = document.getElementById("load-sample-btn");
     const formatJsonBtn = document.getElementById("format-json-btn");
     const clearJsonBtn = document.getElementById("clear-json-btn");
-    const statusBox = document.getElementById("json-status-box");
-    const statusIcon = document.getElementById("json-status-icon");
-    const statusText = document.getElementById("json-status-text");
 
     const SAMPLE_MCQS = {
       mcqs: [
@@ -326,71 +738,279 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return 1;
     }
 
-    function showStatus(type, message) {
-      statusBox.classList.remove(
-        "hidden",
-        "border-success",
-        "bg-success-container",
-        "text-on-success-container",
-        "border-light-error",
-        "bg-light-error-container",
-        "text-light-on-error-container"
-      );
-      if (type === "success") {
-        statusBox.classList.add("border-success", "bg-success-container", "text-on-success-container");
-        statusIcon.textContent = "check_circle";
-      } else {
-        statusBox.classList.add("border-light-error", "bg-light-error-container", "text-light-on-error-container");
-        statusIcon.textContent = "error";
-      }
-      statusText.textContent = message;
-    }
-
     loadSampleBtn.addEventListener("click", () => {
       mcqInput.value = JSON.stringify(SAMPLE_MCQS, null, 2);
-      showStatus("success", "Loaded 2 sample MCQs. Ready to send to backend.");
+      showBanner("json-status-box", "json-status-icon", "json-status-text", "success", "Loaded 2 sample MCQs. Ready to send to backend.");
     });
 
     formatJsonBtn.addEventListener("click", () => {
       const raw = mcqInput.value.trim();
       if (!raw) {
-        showStatus("error", "Paste JSON before formatting.");
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "error", "Paste JSON before formatting.");
         return;
       }
       try {
         const parsed = JSON.parse(raw);
         mcqInput.value = JSON.stringify(parsed, null, 2);
         const count = getMcqCount(parsed);
-        showStatus("success", `Valid JSON formatted (${count} MCQ${count === 1 ? "" : "s"}).`);
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "success", `Valid JSON formatted (${count} MCQ${count === 1 ? "" : "s"}).`);
       } catch (err) {
-        showStatus("error", `Invalid JSON: ${err.message}`);
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "error", `Invalid JSON: ${err.message}`);
       }
     });
 
     clearJsonBtn.addEventListener("click", () => {
       mcqInput.value = "";
-      statusBox.classList.add("hidden");
+      document.getElementById("json-status-box").classList.add("hidden");
     });
 
     mcqForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const raw = mcqInput.value.trim();
       if (!raw) {
-        showStatus("error", "Please paste an MCQ JSON payload before sending.");
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "error", "Please paste an MCQ JSON payload before sending.");
         return;
       }
       try {
         const parsed = JSON.parse(raw);
         const count = getMcqCount(parsed);
         if (count === 0) {
-          showStatus("error", "MCQs list is empty. Add at least one MCQ object.");
+          showBanner("json-status-box", "json-status-icon", "json-status-text", "error", "MCQs list is empty. Add at least one MCQ object.");
           return;
         }
-        showStatus("success", `Sent ${count} MCQ${count === 1 ? "" : "s"} to POST /api/admin/mcqs.`);
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "success", `Sent ${count} MCQ${count === 1 ? "" : "s"} to POST /api/admin/mcqs.`);
       } catch (err) {
-        showStatus("error", `Cannot send invalid JSON: ${err.message}`);
+        showBanner("json-status-box", "json-status-icon", "json-status-text", "error", `Cannot send invalid JSON: ${err.message}`);
       }
     });
+
+    // Syllabus CRUD
+    document.getElementById("add-syllabus-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("add-syllabus-code").value.trim().toUpperCase();
+      const name = document.getElementById("add-syllabus-name").value.trim();
+      syllabusStore[code] = syllabusStore[code] || { title: name, subjects: [] };
+      syllabusStore[code].title = name;
+      showBanner("syllabus-status-box", "syllabus-status-icon", "syllabus-status-text", "success", `Added syllabus ${code} (${name}).`);
+      e.target.reset();
+    });
+
+    document.getElementById("delete-syllabus-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("delete-syllabus-code").value.trim().toUpperCase();
+      if (!syllabusStore[code]) {
+        showBanner("syllabus-status-box", "syllabus-status-icon", "syllabus-status-text", "error", `Syllabus code ${code} not found.`);
+        return;
+      }
+      delete syllabusStore[code];
+      showBanner("syllabus-status-box", "syllabus-status-icon", "syllabus-status-text", "success", `Deleted syllabus ${code}.`);
+      e.target.reset();
+    });
+
+    document.getElementById("add-syllabus-pdf-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("pdf-syllabus-code").value.trim().toUpperCase();
+      const url = document.getElementById("pdf-syllabus-url").value.trim();
+      if (!syllabusStore[code]) {
+        showBanner("syllabus-status-box", "syllabus-status-icon", "syllabus-status-text", "error", `Syllabus code ${code} not found.`);
+        return;
+      }
+      syllabusStore[code].pdfUrl = url;
+      showBanner("syllabus-status-box", "syllabus-status-icon", "syllabus-status-text", "success", `Saved PDF link for syllabus ${code}.`);
+      e.target.reset();
+    });
+
+    // Subject CRUD
+    document.getElementById("add-subject-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const sCode = document.getElementById("add-subject-syllabus-code").value.trim().toUpperCase();
+      const subCode = document.getElementById("add-subject-code").value.trim().toUpperCase();
+      const subName = document.getElementById("add-subject-name").value.trim();
+      if (!syllabusStore[sCode]) {
+        showBanner("subject-status-box", "subject-status-icon", "subject-status-text", "error", `Parent syllabus ${sCode} not found.`);
+        return;
+      }
+      syllabusStore[sCode].subjects.push({ code: subCode, name: subName, topics: [] });
+      showBanner("subject-status-box", "subject-status-icon", "subject-status-text", "success", `Added subject ${subCode} (${subName}) under ${sCode}.`);
+      e.target.reset();
+    });
+
+    document.getElementById("delete-subject-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subCode = document.getElementById("delete-subject-code").value.trim().toUpperCase();
+      let found = false;
+      Object.values(syllabusStore).forEach((syl) => {
+        const idx = syl.subjects.findIndex((s) => s.code === subCode);
+        if (idx !== -1) {
+          syl.subjects.splice(idx, 1);
+          found = true;
+        }
+      });
+      showBanner(
+        "subject-status-box",
+        "subject-status-icon",
+        "subject-status-text",
+        found ? "success" : "error",
+        found ? `Deleted subject ${subCode}.` : `Subject code ${subCode} not found.`
+      );
+      if (found) e.target.reset();
+    });
+
+    // Topic & Subtopic CRUD
+    document.getElementById("add-topic-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subCode = document.getElementById("add-topic-subject-code").value.trim().toUpperCase();
+      const tCode = document.getElementById("add-topic-code").value.trim().toUpperCase();
+      const tName = document.getElementById("add-topic-name").value.trim();
+      let targetSubject = null;
+      Object.values(syllabusStore).forEach((syl) => {
+        const match = syl.subjects.find((s) => s.code === subCode);
+        if (match) targetSubject = match;
+      });
+      if (!targetSubject) {
+        showBanner("topic-status-box", "topic-status-icon", "topic-status-text", "error", `Subject code ${subCode} not found.`);
+        return;
+      }
+      targetSubject.topics.push({ code: tCode, name: tName, subtopics: [] });
+      showBanner("topic-status-box", "topic-status-icon", "topic-status-text", "success", `Added topic ${tCode} (${tName}) under ${subCode}.`);
+      e.target.reset();
+    });
+
+    document.getElementById("delete-topic-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const tCode = document.getElementById("delete-topic-code").value.trim().toUpperCase();
+      let found = false;
+      Object.values(syllabusStore).forEach((syl) => {
+        syl.subjects.forEach((sub) => {
+          const idx = sub.topics.findIndex((t) => t.code === tCode);
+          if (idx !== -1) {
+            sub.topics.splice(idx, 1);
+            found = true;
+          }
+        });
+      });
+      showBanner(
+        "topic-status-box",
+        "topic-status-icon",
+        "topic-status-text",
+        found ? "success" : "error",
+        found ? `Deleted topic ${tCode}.` : `Topic code ${tCode} not found.`
+      );
+      if (found) e.target.reset();
+    });
+
+    document.getElementById("add-subtopic-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const tCode = document.getElementById("add-subtopic-topic-code").value.trim().toUpperCase();
+      const stCode = document.getElementById("add-subtopic-code").value.trim().toUpperCase();
+      const stName = document.getElementById("add-subtopic-name").value.trim();
+      let targetTopic = null;
+      Object.values(syllabusStore).forEach((syl) => {
+        syl.subjects.forEach((sub) => {
+          const match = sub.topics.find((t) => t.code === tCode);
+          if (match) targetTopic = match;
+        });
+      });
+      if (!targetTopic) {
+        showBanner("topic-status-box", "topic-status-icon", "topic-status-text", "error", `Topic code ${tCode} not found.`);
+        return;
+      }
+      targetTopic.subtopics.push({ code: stCode, name: stName });
+      showBanner("topic-status-box", "topic-status-icon", "topic-status-text", "success", `Added subtopic ${stCode} (${stName}) under ${tCode}.`);
+      e.target.reset();
+    });
+
+    document.getElementById("delete-subtopic-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const stCode = document.getElementById("delete-subtopic-code").value.trim().toUpperCase();
+      let found = false;
+      Object.values(syllabusStore).forEach((syl) => {
+        syl.subjects.forEach((sub) => {
+          sub.topics.forEach((top) => {
+            const idx = top.subtopics.findIndex((st) => st.code === stCode);
+            if (idx !== -1) {
+              top.subtopics.splice(idx, 1);
+              found = true;
+            }
+          });
+        });
+      });
+      showBanner(
+        "topic-status-box",
+        "topic-status-icon",
+        "topic-status-text",
+        found ? "success" : "error",
+        found ? `Deleted subtopic ${stCode}.` : `Subtopic code ${stCode} not found.`
+      );
+      if (found) e.target.reset();
+    });
+
+    // Lookup by Syllabus Code
+    function renderLookup(code) {
+      const upper = code.trim().toUpperCase();
+      const syl = syllabusStore[upper];
+      const codeEl = document.getElementById("lookup-result-code");
+      const titleEl = document.getElementById("lookup-result-title");
+      const countEl = document.getElementById("lookup-result-count");
+      const treeEl = document.getElementById("lookup-tree");
+
+      treeEl.innerHTML = "";
+      if (!syl) {
+        codeEl.textContent = upper;
+        titleEl.textContent = "Syllabus not found";
+        countEl.textContent = "0 Subjects";
+        treeEl.innerHTML = '<p class="font-body text-body-sm text-light-on-surface-variant">No syllabus matches that code. Try EC-2080 or CE-2080.</p>';
+        return;
+      }
+
+      codeEl.textContent = upper;
+      titleEl.textContent = syl.title;
+      countEl.textContent = `${syl.subjects.length} Subject${syl.subjects.length === 1 ? "" : "s"}`;
+
+      syl.subjects.forEach((sub) => {
+        const subBox = document.createElement("div");
+        subBox.className = "rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm";
+
+        const subHeader = document.createElement("div");
+        subHeader.className = "flex items-center justify-between gap-gutter-sm";
+        subHeader.innerHTML = `
+          <span class="font-headline text-title-md text-light-on-surface">${sub.name}</span>
+          <span class="px-gutter-sm py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold">${sub.code}</span>
+        `;
+        subBox.appendChild(subHeader);
+
+        if (sub.topics.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "font-body text-body-sm text-light-on-surface-variant";
+          empty.textContent = "No topics added yet.";
+          subBox.appendChild(empty);
+        } else {
+          sub.topics.forEach((top) => {
+            const topRow = document.createElement("div");
+            topRow.className = "rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-gutter-xs";
+            const subtopicBadges = top.subtopics
+              .map((st) => `<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">${st.code} · ${st.name}</span>`)
+              .join("");
+            topRow.innerHTML = `
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface">${top.name}</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">${top.code}</span>
+              </div>
+              <div class="flex flex-wrap gap-gutter-xs">${subtopicBadges || '<span class="font-body text-body-sm text-light-on-surface-variant">No subtopics</span>'}</div>
+            `;
+            subBox.appendChild(topRow);
+          });
+        }
+        treeEl.appendChild(subBox);
+      });
+    }
+
+    document.getElementById("lookup-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderLookup(document.getElementById("lookup-syllabus-code").value);
+    });
+
+    renderLookup("EC-2080");
   </script>
 
 
