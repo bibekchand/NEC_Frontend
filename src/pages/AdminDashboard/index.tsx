@@ -168,6 +168,7 @@ function Field({
 	tone = "primary",
 	mono = false,
 	type = "text",
+	required = true,
 }: {
 	id: string;
 	label: string;
@@ -175,6 +176,7 @@ function Field({
 	tone?: "primary" | "danger";
 	mono?: boolean;
 	type?: string;
+	required?: boolean;
 }) {
 	const focusClasses =
 		tone === "danger"
@@ -192,7 +194,7 @@ function Field({
 				id={id}
 				name={id}
 				type={type}
-				required
+				required={required}
 				placeholder={placeholder}
 				className={`w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs text-light-on-surface placeholder:text-light-on-surface-variant ${focusClasses} ${
 					mono ? "font-mono text-mono-sm" : "font-body text-body-sm"
@@ -400,17 +402,14 @@ export default function AdminDashboard() {
 		const form = e.currentTarget;
 		const syllabusCode = readField(form, "add-subject-syllabus-code");
 		const code = readField(form, "add-subject-code");
-		const name = readField(form, "add-subject-name");
-		if (!syllabusCode || !code || !name) return;
+		if (!syllabusCode || !code) return;
 		try {
-			await api.post("/subject", {
-				subject_code: code,
-				subject_name: name,
-				syllabus_code: syllabusCode,
-			});
+			await api.post(
+				`/syllabus/${encodeURIComponent(syllabusCode)}/subjects/${encodeURIComponent(code)}`,
+			);
 			setSubjectStatus({
 				type: "success",
-				message: `Added subject ${code} (${name}) under ${syllabusCode}.`,
+				message: `Added subject ${code} under ${syllabusCode}.`,
 			});
 			form.reset();
 		} catch (err: unknown) {
@@ -800,7 +799,7 @@ export default function AdminDashboard() {
 							<Field
 								id="add-syllabus-code"
 								label="Syllabus Code"
-								placeholder="e.g. EC-2080"
+								placeholder="e.g. AEiE"
 								mono
 							/>
 							<Field
@@ -824,7 +823,7 @@ export default function AdminDashboard() {
 							<Field
 								id="delete-syllabus-code"
 								label="Syllabus Code"
-								placeholder="e.g. EC-2080"
+								placeholder="e.g. AEiE"
 								mono
 								tone="danger"
 							/>
@@ -843,14 +842,14 @@ export default function AdminDashboard() {
 								<Field
 									id="pdf-syllabus-code"
 									label="Syllabus Code"
-									placeholder="e.g. EC-2080"
+									placeholder="e.g. AEiE"
 									mono
 								/>
 								<div className="md:col-span-2">
 									<Field
 										id="pdf-syllabus-url"
 										label="Official Syllabus PDF URL"
-										placeholder="https://nec.gov.np/uploads/syllabus/EC-2080.pdf"
+										placeholder="https://nec.gov.np/uploads/syllabus/AEiE.pdf"
 										mono
 										type="url"
 									/>
@@ -871,25 +870,20 @@ export default function AdminDashboard() {
 					>
 						<PanelCard
 							title="Add Subject"
-							endpoint="POST /subject"
+							endpoint="POST /syllabus/{syllabus_code}/subjects/{subject_code}"
 							onSubmit={handleAddSubject}
 						>
 							<Field
 								id="add-subject-syllabus-code"
 								label="Parent Syllabus Code"
-								placeholder="e.g. EC-2080"
+								placeholder="e.g. AEiE"
 								mono
 							/>
 							<Field
 								id="add-subject-code"
 								label="Subject Code"
-								placeholder="e.g. EX-652"
+								placeholder="e.g. AALL10"
 								mono
-							/>
-							<Field
-								id="add-subject-name"
-								label="Subject Name"
-								placeholder="e.g. Communication Systems"
 							/>
 							<SubmitButton icon={CirclePlus}>Add Subject</SubmitButton>
 						</PanelCard>
@@ -906,7 +900,7 @@ export default function AdminDashboard() {
 							<Field
 								id="delete-subject-code"
 								label="Subject Code"
-								placeholder="e.g. EX-652"
+								placeholder="e.g. AALL10"
 								mono
 								tone="danger"
 							/>
@@ -933,13 +927,13 @@ export default function AdminDashboard() {
 							<Field
 								id="add-topic-subject-code"
 								label="Parent Subject Code"
-								placeholder="e.g. EX-652"
+								placeholder="e.g. AALL10"
 								mono
 							/>
 							<Field
 								id="add-topic-code"
 								label="Topic Code"
-								placeholder="e.g. EX-652-T1"
+								placeholder="e.g. AALL1001"
 								mono
 							/>
 							<Field
@@ -959,7 +953,7 @@ export default function AdminDashboard() {
 							<Field
 								id="delete-topic-code"
 								label="Topic Code"
-								placeholder="e.g. EX-652-T1"
+								placeholder="e.g. AALL1001"
 								mono
 								tone="danger"
 							/>
@@ -976,13 +970,13 @@ export default function AdminDashboard() {
 							<Field
 								id="add-subtopic-topic-code"
 								label="Parent Topic Code"
-								placeholder="e.g. EX-652-T1"
+								placeholder="e.g. AALL1001"
 								mono
 							/>
 							<Field
 								id="add-subtopic-code"
 								label="Subtopic Code"
-								placeholder="e.g. EX-652-T1-S1"
+								placeholder="e.g. AALL1001-01"
 								mono
 							/>
 							<Field
@@ -1002,7 +996,7 @@ export default function AdminDashboard() {
 							<Field
 								id="delete-subtopic-code"
 								label="Subtopic Code"
-								placeholder="e.g. EX-652-T1-S1"
+								placeholder="e.g. AALL1001-01"
 								mono
 								tone="danger"
 							/>
@@ -1046,7 +1040,7 @@ export default function AdminDashboard() {
 										required
 										value={lookupCode}
 										onChange={(e) => setLookupCode(e.target.value)}
-										placeholder="e.g. EC-2080 or CE-2080"
+										placeholder="e.g. AEiE"
 										className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
 									/>
 								</div>

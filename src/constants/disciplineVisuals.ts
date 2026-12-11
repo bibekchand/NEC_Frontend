@@ -2,9 +2,9 @@ import {
 	Compass,
 	Cpu,
 	Function as FunctionIcon,
-	Power,
 	Puzzle,
 	Terminal,
+	Thunderbolt,
 } from "@gravity-ui/icons";
 import type { ComponentType, SVGProps } from "react";
 
@@ -16,8 +16,8 @@ type DisciplineVisual = {
 const DISCIPLINE_VISUALS: DisciplineVisual[] = [
 	{ dotClass: "bg-accent-sky", Icon: Cpu },
 	{ dotClass: "bg-accent-purple", Icon: Terminal },
-	{ dotClass: "bg-accent-orange", Icon: Power },
-	{ dotClass: "bg-accent-teal", Icon: Compass },
+	{ dotClass: "bg-accent-orange", Icon: Compass },
+	{ dotClass: "bg-accent-teal", Icon: Thunderbolt },
 	{ dotClass: "bg-accent-pink", Icon: Puzzle },
 	{ dotClass: "bg-accent-green", Icon: FunctionIcon },
 ];
@@ -25,6 +25,9 @@ const DISCIPLINE_VISUALS: DisciplineVisual[] = [
 const VISUAL_INDEX_BY_CODE: Record<string, number> = {
 	AEiE: 0,
 	ACtE: 1,
+	ACvE: 2, // Civil Engineering
+	ACiE: 2, // Civil Engineering (alternate code)
+	AElE: 3, // Electrical Engineering
 };
 
 export function getDisciplineVisual(
