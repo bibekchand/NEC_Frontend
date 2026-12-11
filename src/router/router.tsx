@@ -5,6 +5,7 @@ import Contact from "../pages/Contact";
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
 import Practice from "../pages/Practice";
+import Support from "../pages/Support";
 import Syllabus from "../pages/Syllabus";
 
 const router = createBrowserRouter([
@@ -31,6 +32,10 @@ const router = createBrowserRouter([
 			{
 				path: "contact",
 				Component: Contact,
+			},
+			{
+				path: "support",
+				Component: Support,
 			},
 			{
 				path: "*",

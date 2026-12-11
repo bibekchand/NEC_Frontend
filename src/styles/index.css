@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Quicksand:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@500;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600&family=Quicksand:wght@600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block");
 @import "tailwindcss";
 
@@ -10,6 +10,7 @@
 	--font-body: "Plus Jakarta Sans", sans-serif;
 	--font-label: "Nunito", sans-serif;
 	--font-mono: "JetBrains Mono", monospace;
+	--font-script: "Pacifico", cursive;
 	--font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
 	--color-accent-sky: #62aef0;

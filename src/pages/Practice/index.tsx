@@ -2,25 +2,31 @@ import {
 	ArrowLeft,
 	ArrowRight,
 	ArrowRotateLeft,
+	Bulb,
 	ChevronDown,
 	ChevronUp,
 	CircleCheck,
 	CircleInfo,
+	CircleXmark,
 } from "@gravity-ui/icons";
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import summaryMascot from "../../assets/pages/practice/topic-practice-corgi.png";
 import MathText from "../../components/MathText";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
-import type { Mcq, TopicWithMcqs } from "../../services/syllabus";
+import type { Mcq, Topic } from "../../services/syllabus";
 import {
+	getMcqsBySubtopic,
 	getSubjects,
-	getSubjectTopics,
+	getSubjectTopicsAndSubtopics,
 	getSyllabus,
 } from "../../services/syllabus";
 import {
 	DEFAULT_SYLLABUS_CODE,
 	useSelectionStore,
 } from "../../stores/selection";
+
+type OptionKey = "A" | "B" | "C" | "D";
 
 function sortSyllabi<T extends { syllabus_code: string }>(items: T[]): T[] {
 	return [...items].sort((a, b) => {
@@ -30,32 +36,30 @@ function sortSyllabi<T extends { syllabus_code: string }>(items: T[]): T[] {
 	});
 }
 
+function plural(count: number, noun: string): string {
+	return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
+function optionEntries(question: Mcq): { letter: OptionKey; text: string }[] {
+	return [
+		{ letter: "A", text: question.option_a ?? "" },
+		{ letter: "B", text: question.option_b ?? "" },
+		{ letter: "C", text: question.option_c ?? "" },
+		{ letter: "D", text: question.option_d ?? "" },
+	];
+}
+
 type AnswerState = {
-	selected: string;
+	selected: OptionKey;
 	correct: boolean;
 };
-
-function plural(count: number, singular: string, pluralForm = `${singular}s`) {
-	return `${count} ${count === 1 ? singular : pluralForm}`;
-}
-
-function getOptions(mcq: Mcq) {
-	return [
-		{ letter: "A", text: mcq.option_a },
-		{ letter: "B", text: mcq.option_b },
-		{ letter: "C", text: mcq.option_c },
-		{ letter: "D", text: mcq.option_d },
-	].filter((option): option is { letter: string; text: string } =>
-		Boolean(option.text?.trim()),
-	);
-}
 
 type PracticeDataResult =
 	| {
 			ok: true;
 			syllabi: Awaited<ReturnType<typeof getSyllabus>>;
 			subjects: Awaited<ReturnType<typeof getSubjects>>;
-			topics: TopicWithMcqs[];
+			topics: Topic[];
 			activeSyllabusCode: string;
 			activeSubjectCode: string;
 			initialTopicCode: string;
@@ -75,34 +79,28 @@ async function loadPracticeData(
 		);
 
 		const storedCode = useSelectionStore.getState().selectedSyllabusCode;
-		const requestedIndex = syllabi.findIndex(
-			(syllabus) => syllabus.syllabus_code === disciplineParam,
-		);
-		const storedIndex = syllabi.findIndex(
-			(syllabus) => syllabus.syllabus_code === storedCode,
-		);
-		const defaultIndex = syllabi.findIndex(
-			(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
-		);
-		const candidateIndexes = syllabi.map((_, index) => index);
-		const orderedIndexes = [
-			...(requestedIndex >= 0 ? [requestedIndex] : []),
-			...(storedIndex >= 0 ? [storedIndex] : []),
-			...(defaultIndex >= 0 ? [defaultIndex] : []),
-			...candidateIndexes,
-		].filter((index, pos, arr) => arr.indexOf(index) === pos);
-		const chosenIndex =
-			orderedIndexes.find((index) => (subjectLists[index]?.length ?? 0) > 0) ??
-			(requestedIndex >= 0 ? requestedIndex : 0);
+		const chosenSyllabus =
+			syllabi.find((syllabus) => syllabus.syllabus_code === disciplineParam) ??
+			syllabi.find((syllabus) => syllabus.syllabus_code === storedCode) ??
+			syllabi.find(
+				(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
+			) ??
+			syllabi[0] ??
+			null;
 
-		const chosenSyllabus = syllabi[chosenIndex];
-		const subjects = subjectLists[chosenIndex] ?? [];
+		const chosenSyllabusIndex = chosenSyllabus
+			? syllabi.findIndex(
+					(syllabus) => syllabus.syllabus_code === chosenSyllabus.syllabus_code,
+				)
+			: -1;
+		const subjects =
+			chosenSyllabusIndex >= 0 ? (subjectLists[chosenSyllabusIndex] ?? []) : [];
 		const chosenSubject =
 			subjects.find((subject) => subject.subject_code === subjectParam) ??
-			subjects[0];
-
+			subjects[0] ??
+			null;
 		const topics = chosenSubject
-			? await getSubjectTopics(chosenSubject.subject_code)
+			? await getSubjectTopicsAndSubtopics(chosenSubject.subject_code)
 			: [];
 		const chosenTopic =
 			topics.find((topic) => topic.topic_code === topicParam) ?? topics[0];
@@ -125,13 +123,17 @@ async function loadPracticeData(
 function PracticeSkeleton() {
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
+			<div className="h-6 w-36 animate-pulse rounded bg-light-surface-container" />
 			<div className="flex flex-col gap-gutter-sm">
-				<div className="h-4 w-28 animate-pulse rounded-full bg-light-surface-container" />
-				<div className="h-7 w-2/3 animate-pulse rounded-full bg-light-surface-container" />
+				<div className="h-7 w-48 animate-pulse rounded bg-light-surface-container" />
+				<div className="h-10 w-full max-w-md animate-pulse rounded bg-light-surface-container" />
 			</div>
-			<div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-				<div className="h-[28rem] animate-pulse rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon lg:col-span-5" />
-				<div className="h-[28rem] animate-pulse rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon lg:col-span-7" />
+			<div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-12">
+				<div className="h-[520px] animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low lg:col-span-5" />
+				<div className="flex flex-col gap-gutter-lg lg:col-span-7">
+					<div className="h-24 animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
+					<div className="h-[420px] animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
+				</div>
 			</div>
 		</main>
 	);
@@ -139,29 +141,36 @@ function PracticeSkeleton() {
 
 function PracticeError({ onRetry }: { onRetry: () => void }) {
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
-			<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center shadow-cartoon">
-				<p className="font-body text-body-md text-light-on-surface-variant">
-					Could not load practice content. Check that the backend is running and
-					try again.
-				</p>
-				<button
-					type="button"
-					onClick={onRetry}
-					className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low"
-				>
-					Try again
-				</button>
-			</div>
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-gutter-md px-page-margin py-gutter-xl text-center">
+			<p className="font-headline text-title-md text-light-on-surface">
+				Could not load practice questions.
+			</p>
+			<p className="max-w-prose font-body text-body-md text-light-on-surface-variant">
+				Check that the backend is running and try again.
+			</p>
+			<button
+				type="button"
+				onClick={onRetry}
+				className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+			>
+				Try again
+			</button>
 		</main>
 	);
 }
 
 type PracticeData = Extract<PracticeDataResult, { ok: true }>;
+type McqCacheEntry = {
+	status: "loading" | "ready" | "error";
+	data: Mcq[];
+};
 
 function PracticeContent({ data }: { data: PracticeData }) {
-	const navigate = useNavigate();
-
+	const [activeSubjectCode, setActiveSubjectCode] = useState(
+		data.activeSubjectCode,
+	);
+	const [topics, setTopics] = useState<Topic[]>(data.topics);
+	const [topicsLoading, setTopicsLoading] = useState(false);
 	const [activeTopicCode, setActiveTopicCode] = useState(data.initialTopicCode);
 	const [activeSubtopicCode, setActiveSubtopicCode] = useState(
 		data.initialSubtopicCode,
@@ -171,33 +180,92 @@ function PracticeContent({ data }: { data: PracticeData }) {
 	);
 	const [questionIndex, setQuestionIndex] = useState(0);
 	const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
+	const [isShowingSummary, setIsShowingSummary] = useState(false);
+	const [showNote, setShowNote] = useState(false);
+	const [mcqsBySubtopic, setMcqsBySubtopic] = useState<
+		Record<string, McqCacheEntry>
+	>({});
+	const mcqsCacheRef = useRef<Record<string, McqCacheEntry["status"]>>({});
+	const subjectRequestRef = useRef(0);
+	const [mcqNonce, setMcqNonce] = useState(0);
 
-	const topics: TopicWithMcqs[] = data.topics;
 	const activeSyllabus =
 		data.syllabi.find(
 			(syllabus) => syllabus.syllabus_code === data.activeSyllabusCode,
 		) ?? data.syllabi[0];
-	const activeVisual = activeSyllabus
-		? getDisciplineVisual(
-				activeSyllabus.syllabus_code,
-				data.syllabi.indexOf(activeSyllabus),
-			)
-		: undefined;
+	const activeVisual = getDisciplineVisual(
+		activeSyllabus?.syllabus_code,
+		activeSyllabus ? data.syllabi.indexOf(activeSyllabus) : 0,
+	);
 	const activeSubject =
 		data.subjects.find(
-			(subject) => subject.subject_code === data.activeSubjectCode,
+			(subject) => subject.subject_code === activeSubjectCode,
 		) ?? data.subjects[0];
+
 	const activeTopic =
 		topics.find((topic) => topic.topic_code === activeTopicCode) ?? topics[0];
 	const activeSubtopic =
 		activeTopic?.subtopics.find(
 			(subtopic) => subtopic.subtopic_code === activeSubtopicCode,
 		) ?? activeTopic?.subtopics[0];
-	const questions = activeSubtopic?.mcqs ?? [];
+
+	useEffect(() => {
+		const code = activeSubtopicCode;
+		if (!code) return;
+		if (
+			mcqsCacheRef.current[code] === "loading" ||
+			mcqsCacheRef.current[code] === "ready"
+		) {
+			return;
+		}
+
+		let cancelled = false;
+		mcqsCacheRef.current[code] = "loading";
+		setMcqsBySubtopic((current) => ({
+			...current,
+			[code]: { status: "loading", data: [] },
+		}));
+
+		getMcqsBySubtopic(code)
+			.then((mcqs) => {
+				if (cancelled) return;
+				mcqsCacheRef.current[code] = "ready";
+				setMcqsBySubtopic((current) => ({
+					...current,
+					[code]: { status: "ready", data: mcqs },
+				}));
+			})
+			.catch(() => {
+				if (cancelled) return;
+				mcqsCacheRef.current[code] = "error";
+				setMcqsBySubtopic((current) => ({
+					...current,
+					[code]: { status: "error", data: [] },
+				}));
+			});
+
+		return () => {
+			cancelled = true;
+			// allow retry on remount/revisit if it never resolved
+			if (mcqsCacheRef.current[code] === "loading") {
+				delete mcqsCacheRef.current[code];
+			}
+		};
+	}, [activeSubtopicCode, mcqNonce]);
+
+	const activeMcqState = activeSubtopicCode
+		? mcqsBySubtopic[activeSubtopicCode]
+		: undefined;
+	const questions =
+		activeMcqState?.status === "ready" ? activeMcqState.data : [];
+	const questionsLoading =
+		Boolean(activeSubtopicCode) &&
+		(!activeMcqState || activeMcqState.status === "loading");
+	const questionsError = activeMcqState?.status === "error";
+
 	const safeQuestionIndex =
 		questions.length === 0 ? 0 : Math.min(questionIndex, questions.length - 1);
 	const currentQuestion = questions[safeQuestionIndex];
-	const options = currentQuestion ? getOptions(currentQuestion) : [];
 	const totalSubtopics = topics.reduce(
 		(sum, topic) => sum + topic.subtopics.length,
 		0,
@@ -206,11 +274,9 @@ function PracticeContent({ data }: { data: PracticeData }) {
 	const answerKeyPrefix = `${activeSubject?.subject_code ?? ""}:${
 		activeTopic?.topic_code ?? ""
 	}:${activeSubtopic?.subtopic_code ?? ""}`;
-	const currentAnswerKey = `${answerKeyPrefix}:${safeQuestionIndex}`;
-	const currentAnswer = currentQuestion ? answers[currentAnswerKey] : undefined;
-
+	const currentAnswer = answers[`${answerKeyPrefix}:${safeQuestionIndex}`];
 	const answeredValues = Object.values(answers);
-	const correctCount = answeredValues.filter((answer) => answer.correct).length;
+	const correctCount = answeredValues.filter((a) => a.correct).length;
 
 	const toggleTopic = (topicCode: string) => {
 		setExpandedTopicCodes((current) =>
@@ -227,52 +293,82 @@ function PracticeContent({ data }: { data: PracticeData }) {
 			current.includes(topicCode) ? current : [...current, topicCode],
 		);
 		setQuestionIndex(0);
+		setIsShowingSummary(false);
+		setShowNote(false);
 	};
 
-	const changeSubject = (subjectCode: string) => {
-		const params = new URLSearchParams();
-		if (data.activeSyllabusCode) {
-			params.set("discipline", data.activeSyllabusCode);
+	const changeSubject = async (subjectCode: string) => {
+		const requestId = subjectRequestRef.current + 1;
+		subjectRequestRef.current = requestId;
+		setActiveSubjectCode(subjectCode);
+		setTopicsLoading(true);
+		setIsShowingSummary(false);
+		setShowNote(false);
+		setQuestionIndex(0);
+		setAnswers({});
+
+		try {
+			const nextTopics = await getSubjectTopicsAndSubtopics(subjectCode);
+			if (subjectRequestRef.current !== requestId) return;
+			const nextTopic = nextTopics[0];
+			const nextSubtopic = nextTopic?.subtopics[0];
+			setTopics(nextTopics);
+			setActiveTopicCode(nextTopic?.topic_code ?? "");
+			setActiveSubtopicCode(nextSubtopic?.subtopic_code ?? "");
+			setExpandedTopicCodes(
+				nextTopic?.topic_code ? [nextTopic.topic_code] : [],
+			);
+			setMcqsBySubtopic({});
+			mcqsCacheRef.current = {};
+			setMcqNonce((n) => n + 1);
+		} catch {
+			if (subjectRequestRef.current !== requestId) return;
+			setTopics([]);
+			setActiveTopicCode("");
+			setActiveSubtopicCode("");
+			setMcqsBySubtopic({});
+			mcqsCacheRef.current = {};
+			setMcqNonce((n) => n + 1);
+		} finally {
+			if (subjectRequestRef.current === requestId) {
+				setTopicsLoading(false);
+			}
 		}
-		params.set("subject", subjectCode);
-		navigate(`/practice?${params.toString()}`);
 	};
 
-	const selectOption = (letter: string) => {
+	const selectOption = (letter: OptionKey) => {
 		if (!currentQuestion) return;
-
+		const key = `${answerKeyPrefix}:${safeQuestionIndex}`;
 		setAnswers((current) => ({
 			...current,
-			[currentAnswerKey]: {
-				selected: letter,
-				correct: letter === currentQuestion.answer,
-			},
+			[key]: { selected: letter, correct: letter === currentQuestion.answer },
 		}));
+		setShowNote(false);
 	};
 
 	const resetSubtopic = () => {
-		setAnswers((current) =>
-			Object.fromEntries(
-				Object.entries(current).filter(
-					([key]) => !key.startsWith(`${answerKeyPrefix}:`),
-				),
-			),
-		);
+		const prefix = `${answerKeyPrefix}:`;
+		setAnswers((current) => {
+			const next = { ...current };
+			for (const key of Object.keys(next)) {
+				if (key.startsWith(prefix)) delete next[key];
+			}
+			return next;
+		});
 		setQuestionIndex(0);
+		setIsShowingSummary(false);
+		setShowNote(false);
 	};
 
 	const goToPreviousQuestion = () => {
 		if (safeQuestionIndex > 0) {
 			setQuestionIndex(safeQuestionIndex - 1);
+			setIsShowingSummary(false);
+			setShowNote(false);
 		}
 	};
 
-	const goToNextQuestion = () => {
-		if (safeQuestionIndex < questions.length - 1) {
-			setQuestionIndex(safeQuestionIndex + 1);
-			return;
-		}
-
+	const goToNextSubtopic = () => {
 		const flattened = topics.flatMap((topic) =>
 			topic.subtopics.map((subtopic) => ({
 				topicCode: topic.topic_code,
@@ -297,8 +393,37 @@ function PracticeContent({ data }: { data: PracticeData }) {
 				: [...current, nextSubtopic.topicCode],
 		);
 		setQuestionIndex(0);
+		setIsShowingSummary(false);
+		setShowNote(false);
 	};
 
+	const goToNextQuestion = () => {
+		if (safeQuestionIndex < questions.length - 1) {
+			setQuestionIndex(safeQuestionIndex + 1);
+			setShowNote(false);
+			return;
+		}
+		setIsShowingSummary(true);
+		setShowNote(false);
+	};
+
+	const openQuestionFromSummary = (index: number) => {
+		setQuestionIndex(index);
+		setIsShowingSummary(false);
+		setShowNote(false);
+	};
+
+	const retryQuestions = () => {
+		const code = activeSubtopicCode;
+		if (!code) return;
+		delete mcqsCacheRef.current[code];
+		setMcqsBySubtopic((current) => {
+			const next = { ...current };
+			delete next[code];
+			return next;
+		});
+		setMcqNonce((n) => n + 1);
+	};
 
 	const isAnswered = Boolean(currentAnswer);
 	const isLastQuestion =
@@ -309,6 +434,18 @@ function PracticeContent({ data }: { data: PracticeData }) {
 		questions.length > 0
 			? Math.round(((safeQuestionIndex + 1) / questions.length) * 100)
 			: 0;
+
+	const subtopicAnswers = questions.map(
+		(_, index) => answers[`${answerKeyPrefix}:${index}`],
+	);
+	const answeredCount = subtopicAnswers.filter(Boolean).length;
+	const subtopicCorrectCount = subtopicAnswers.filter((a) => a?.correct).length;
+	const accuracy =
+		questions.length > 0
+			? Math.round((subtopicCorrectCount / questions.length) * 100)
+			: 0;
+	const toReview = questions.length - subtopicCorrectCount;
+	const options = currentQuestion ? optionEntries(currentQuestion) : [];
 
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
@@ -357,8 +494,10 @@ function PracticeContent({ data }: { data: PracticeData }) {
 						<select
 							id="subject-switcher"
 							value={activeSubject?.subject_code ?? ""}
-							onChange={(event) => changeSubject(event.target.value)}
-							disabled={data.subjects.length === 0}
+							onChange={(event) => {
+								void changeSubject(event.target.value);
+							}}
+							disabled={data.subjects.length === 0 || topicsLoading}
 							className="rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface shadow-cartoon-sm focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							{data.subjects.map((subject) => (
@@ -386,8 +525,12 @@ function PracticeContent({ data }: { data: PracticeData }) {
 					</div>
 
 					<div className="flex flex-col gap-gutter-sm">
-						{topics.length ? (
-							topics.map((topic) => {
+						{topicsLoading ? (
+							<p className="font-body text-body-sm text-light-on-surface-variant">
+								Loading topics…
+							</p>
+						) : topics.length ? (
+							topics.map((topic, topicIndex) => {
 								const isExpanded = expandedTopicCodes.includes(
 									topic.topic_code,
 								);
@@ -410,7 +553,7 @@ function PracticeContent({ data }: { data: PracticeData }) {
 										>
 											<div className="flex min-w-0 flex-col">
 												<span className="font-mono text-mono-sm text-light-on-surface-variant">
-													{topic.topic_code} ·{" "}
+													Topic {topicIndex + 1} ·{" "}
 													{plural(topic.subtopics.length, "subtopic")}
 												</span>
 												<span className="font-headline text-label-lg text-light-on-surface">
@@ -438,7 +581,6 @@ function PracticeContent({ data }: { data: PracticeData }) {
 															topic.topic_code === activeTopic?.topic_code &&
 															subtopic.subtopic_code ===
 																activeSubtopic?.subtopic_code;
-														const questionCount = subtopic.mcqs.length;
 
 														return (
 															<button
@@ -465,15 +607,17 @@ function PracticeContent({ data }: { data: PracticeData }) {
 																>
 																	{subtopic.subtopic_name}
 																</span>
-																<span
-																	className={`shrink-0 font-mono text-mono-sm tabular-nums ${
-																		isSubActive
-																			? "text-light-on-primary"
-																			: "text-light-on-surface-variant"
-																	}`}
-																>
-																	{plural(questionCount, "Q")}
-																</span>
+																{isSubActive && questionsLoading ? (
+																	<span
+																		className={`shrink-0 font-mono text-mono-sm tabular-nums ${
+																			isSubActive
+																				? "text-light-on-primary"
+																				: "text-light-on-surface-variant"
+																		}`}
+																	>
+																		…
+																	</span>
+																) : null}
 															</button>
 														);
 													})
@@ -500,189 +644,401 @@ function PracticeContent({ data }: { data: PracticeData }) {
 						<div className="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-md sm:flex-row sm:items-center sm:justify-between">
 							<div className="flex flex-col gap-gutter-xs">
 								<span className="font-label text-label-sm text-light-on-surface-variant">
-									Topic:{" "}
-									{activeTopic
-										? `${activeTopic.topic_code} · ${activeTopic.topic_name}`
-										: "—"}
+									Topic: {activeTopic?.topic_name ?? "—"}
 								</span>
 								<h2 className="font-headline text-title-md text-light-on-surface">
-									{activeSubtopic
-										? `${activeSubtopic.subtopic_code} · ${activeSubtopic.subtopic_name}`
-										: "Select a subtopic"}
+									{activeSubtopic?.subtopic_name ?? "Select a subtopic"}
 								</h2>
 							</div>
 							<div className="flex shrink-0 items-center gap-gutter-sm">
 								<span className="inline-flex items-center rounded-full bg-light-surface-variant px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-light-primary-container">
-									{questions.length > 0
-										? `Q ${questionNumber} / ${questionTotal}`
-										: "No questions"}
+									{isShowingSummary
+										? "Summary"
+										: questionsLoading
+											? "Loading…"
+											: questions.length > 0
+												? `Q ${questionNumber} / ${questionTotal}`
+												: "No questions"}
 								</span>
 							</div>
 						</div>
 						<div className="h-1.5 w-full bg-light-surface-container">
 							<div
 								className="h-full bg-light-primary transition-all duration-[220ms] ease-out"
-								style={{ width: `${progressPercent}%` }}
+								style={{
+									width: `${isShowingSummary ? 100 : progressPercent}%`,
+								}}
 							/>
 						</div>
 					</div>
 
-					<article className="flex flex-col gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
-						<div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
-							<div className="flex flex-wrap items-center gap-gutter-xs">
-								{questions.map((mcq, index) => {
-									const key = `${answerKeyPrefix}:${index}`;
-									const answer = answers[key];
-									const isCurrent = index === safeQuestionIndex;
-									const pillClass = isCurrent
-										? "border-light-primary bg-light-primary text-light-on-primary"
-										: answer?.correct
-											? "border-success bg-success-container text-on-success-container"
-											: answer
-												? "border-light-error bg-light-error-container text-light-on-error-container"
-												: "border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-on-surface";
-
-									return (
-										<button
-											key={mcq.id}
-											type="button"
-											onClick={() => setQuestionIndex(index)}
-											className={`h-8 w-8 rounded-md border-2 font-mono text-mono-sm tabular-nums transition-colors duration-[120ms] ${pillClass}`}
-											aria-label={`Go to question ${index + 1}`}
-										>
-											{index + 1}
-										</button>
-									);
-								})}
-							</div>
-							<button
-								type="button"
-								onClick={resetSubtopic}
-								disabled={questions.length === 0}
-								className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant transition-colors hover:text-light-on-surface disabled:cursor-not-allowed disabled:opacity-50"
-							>
-								<ArrowRotateLeft className="h-4 w-4" aria-hidden="true" />
-								<span>Reset subtopic</span>
-							</button>
-						</div>
-
-						{currentQuestion ? (
-							<MathText
-								text={currentQuestion.question}
-								className="block text-pretty font-body text-body-lg text-light-on-surface"
-							/>
-						) : (
-							<p className="font-body text-body-lg text-light-on-surface-variant">
-								No questions are available for this subtopic yet. Pick another
-								subtopic from the list on the left.
-							</p>
-						)}
-
-						<fieldset className="flex flex-col gap-gutter-md">
-							<legend className="sr-only">Answer options</legend>
-							{options.map((option) => {
-								const isCorrectOption =
-									currentQuestion && option.letter === currentQuestion.answer;
-								const isSelectedOption =
-									currentAnswer?.selected === option.letter;
-								const rowClass = !isAnswered
-									? "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:bg-light-surface-container-low"
-									: isCorrectOption
-										? "border-success bg-success-container"
-										: isSelectedOption
-											? "border-light-error bg-light-error-container"
-											: "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
-								const badgeClass = !isAnswered
-									? "border-light-outline-variant bg-light-surface-container text-light-on-surface"
-									: isCorrectOption
-										? "border-on-success-container bg-success text-on-success"
-										: isSelectedOption
-											? "border-light-on-error-container bg-light-error text-light-on-error"
-											: "border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
-
-								return (
-									<button
-										key={option.letter}
-										type="button"
-										aria-pressed={isSelectedOption}
-										onClick={() => selectOption(option.letter)}
-										className={`flex w-full items-center gap-gutter-md rounded-lg border-2 p-gutter-md text-left transition-all duration-[120ms] ${rowClass}`}
-									>
-										<span
-											className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border font-mono text-mono-md ${badgeClass}`}
-										>
-											{option.letter}
-										</span>
-										<MathText
-											text={option.text}
-											className="flex-1 text-pretty font-body text-body-md text-light-on-surface"
-										/>
-									</button>
-								);
-							})}
-						</fieldset>
-
-						<footer className="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
-							<button
-								type="button"
-								onClick={goToPreviousQuestion}
-								disabled={safeQuestionIndex === 0 || questions.length === 0}
-								className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
-							>
-								<ArrowLeft className="h-4 w-4" aria-hidden="true" />
-								<span>Previous</span>
-							</button>
-
-							<button
-								type="button"
-								onClick={goToNextQuestion}
-								disabled={questions.length === 0}
-								className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
-							>
-								<span>
-									{isLastQuestion ? "Next Subtopic" : "Next Question"}
-								</span>
-								<ArrowRight className="h-4 w-4" aria-hidden="true" />
-							</button>
-						</footer>
-					</article>
-
-					{currentAnswer && currentQuestion ? (
-						<section className="flex flex-col gap-gutter-md" aria-live="polite">
-							<article className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-low p-gutter-lg shadow-cartoon">
-								<header className="flex flex-wrap items-center justify-between gap-gutter-md">
-									<div className="flex items-center gap-gutter-sm">
-										{currentAnswer.correct ? (
-											<CircleCheck
-												className="h-5 w-5 text-success"
-												aria-hidden="true"
-											/>
+					{!isShowingSummary ? (
+						<>
+							<article className="flex flex-col gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
+								<div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+									<div className="flex flex-wrap items-center gap-gutter-xs">
+										{questionsLoading ? (
+											<span className="font-mono text-mono-sm text-light-on-surface-variant">
+												Loading questions…
+											</span>
 										) : (
-											<CircleInfo
-												className="h-5 w-5 text-light-error"
-												aria-hidden="true"
-											/>
+											questions.map((mcq, index) => {
+												const key = `${answerKeyPrefix}:${index}`;
+												const answer = answers[key];
+												const isCurrent = index === safeQuestionIndex;
+												const pillClass = isCurrent
+													? "border-light-primary bg-light-primary text-light-on-primary"
+													: answer?.correct
+														? "border-success bg-success-container text-on-success-container"
+														: answer
+															? "border-light-error bg-light-error-container text-light-on-error-container"
+															: "border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-on-surface";
+
+												return (
+													<button
+														key={mcq.id}
+														type="button"
+														onClick={() => {
+															setQuestionIndex(index);
+															setShowNote(false);
+														}}
+														className={`h-8 w-8 rounded-md border-2 font-mono text-mono-sm tabular-nums transition-colors duration-[120ms] ${pillClass}`}
+														aria-label={`Go to question ${index + 1}`}
+													>
+														{index + 1}
+													</button>
+												);
+											})
 										)}
-										<h3 className="font-headline text-title-md text-light-on-surface">
-											{currentAnswer.correct
-												? "Correct!"
-												: "Review Explanation"}
-										</h3>
 									</div>
-									<span className="inline-flex items-center rounded-md border border-on-success-container bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
-										Answer: {currentQuestion.answer}
-									</span>
-								</header>
-								<MathText
-									text={
-										currentQuestion.explanation?.trim() ||
-										"No explanation is available for this question yet."
-									}
-									className="block text-pretty font-body text-body-md text-light-on-surface"
-								/>
+									<button
+										type="button"
+										onClick={resetSubtopic}
+										disabled={questions.length === 0}
+										className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant transition-colors hover:text-light-on-surface disabled:cursor-not-allowed disabled:opacity-50"
+									>
+										<ArrowRotateLeft className="h-4 w-4" aria-hidden="true" />
+										<span>Reset subtopic</span>
+									</button>
+								</div>
+
+								{questionsLoading ? (
+									<div className="flex flex-col gap-gutter-md">
+										<div className="h-5 w-4/5 animate-pulse rounded bg-light-surface-container" />
+										<div className="h-5 w-2/3 animate-pulse rounded bg-light-surface-container" />
+										<div className="mt-gutter-sm flex flex-col gap-gutter-md">
+											{["a", "b", "c", "d"].map((k) => (
+												<div
+													key={k}
+													className="h-14 animate-pulse rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low"
+												/>
+											))}
+										</div>
+									</div>
+								) : questionsError ? (
+									<div className="flex flex-col items-start gap-gutter-sm rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+										<p className="font-body text-body-md text-light-on-surface">
+											Could not load questions for this subtopic.
+										</p>
+										<button
+											type="button"
+											onClick={retryQuestions}
+											className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[1px] active:shadow-none"
+										>
+											Try again
+										</button>
+									</div>
+								) : currentQuestion ? (
+									<MathText
+										text={currentQuestion.question}
+										className="block text-pretty font-body text-body-lg text-light-on-surface"
+									/>
+								) : (
+									<p className="font-body text-body-lg text-light-on-surface-variant">
+										No questions are available for this subtopic yet. Pick
+										another subtopic from the list on the left.
+									</p>
+								)}
+
+								{!questionsLoading && !questionsError ? (
+									<fieldset className="flex flex-col gap-gutter-md">
+										<legend className="sr-only">Answer options</legend>
+										{options.map((option) => {
+											const isCorrectOption =
+												currentQuestion &&
+												option.letter === currentQuestion.answer;
+											const isSelectedOption =
+												currentAnswer?.selected === option.letter;
+											const rowClass = !isAnswered
+												? "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:bg-light-surface-container-low"
+												: isCorrectOption
+													? "border-success bg-success-container"
+													: isSelectedOption
+														? "border-light-error bg-light-error-container"
+														: "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
+											const badgeClass = !isAnswered
+												? "border-light-outline-variant bg-light-surface-container text-light-on-surface"
+												: isCorrectOption
+													? "border-on-success-container bg-success text-on-success"
+													: isSelectedOption
+														? "border-light-on-error-container bg-light-error text-light-on-error"
+														: "border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
+
+											return (
+												<button
+													key={option.letter}
+													type="button"
+													aria-pressed={isSelectedOption}
+													onClick={() => selectOption(option.letter)}
+													className={`flex w-full items-center gap-gutter-md rounded-lg border-2 p-gutter-md text-left transition-all duration-[120ms] ${rowClass}`}
+												>
+													<span
+														className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border font-mono text-mono-md ${badgeClass}`}
+													>
+														{option.letter}
+													</span>
+													<MathText
+														text={option.text}
+														className="flex-1 text-pretty font-body text-body-md text-light-on-surface"
+													/>
+												</button>
+											);
+										})}
+									</fieldset>
+								) : null}
+
+								<footer className="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
+									<button
+										type="button"
+										onClick={goToPreviousQuestion}
+										disabled={safeQuestionIndex === 0 || questions.length === 0}
+										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
+									>
+										<ArrowLeft className="h-4 w-4" aria-hidden="true" />
+										<span>Previous</span>
+									</button>
+
+									<button
+										type="button"
+										onClick={goToNextQuestion}
+										disabled={questions.length === 0}
+										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
+									>
+										<span>
+											{isLastQuestion ? "Finish Subtopic" : "Next Question"}
+										</span>
+										<ArrowRight className="h-4 w-4" aria-hidden="true" />
+									</button>
+								</footer>
 							</article>
-						</section>
-					) : null}
+
+							{currentAnswer && currentQuestion ? (
+								<section
+									className="flex flex-col gap-gutter-md"
+									aria-live="polite"
+								>
+									<article className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-low p-gutter-lg shadow-cartoon">
+										<header className="flex flex-wrap items-center justify-between gap-gutter-md">
+											<div className="flex items-center gap-gutter-sm">
+												{currentAnswer.correct ? (
+													<CircleCheck
+														className="h-5 w-5 text-success"
+														aria-hidden="true"
+													/>
+												) : (
+													<CircleInfo
+														className="h-5 w-5 text-light-error"
+														aria-hidden="true"
+													/>
+												)}
+												<h3 className="font-headline text-title-md text-light-on-surface">
+													{currentAnswer.correct
+														? "Correct!"
+														: "Review Explanation"}
+												</h3>
+											</div>
+											<div className="flex items-center gap-gutter-sm">
+												<span className="inline-flex items-center rounded-md border border-on-success-container bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
+													Answer: {currentQuestion.answer}
+												</span>
+												{currentQuestion.note?.trim() ? (
+													<button
+														type="button"
+														onClick={() => setShowNote((v) => !v)}
+														className="inline-flex items-center gap-gutter-xs rounded-md border border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-surface-container"
+													>
+														<Bulb
+															className="h-4 w-4 text-accent-orange"
+															aria-hidden="true"
+														/>
+														<span>{showNote ? "Hide Note" : "Show Note"}</span>
+													</button>
+												) : null}
+											</div>
+										</header>
+										<MathText
+											text={
+												currentQuestion.explanation?.trim() ||
+												"No explanation is available for this question yet."
+											}
+											className="block text-pretty font-body text-body-md text-light-on-surface"
+										/>
+										{showNote && currentQuestion.note?.trim() ? (
+											<div className="mt-gutter-xs border-t border-light-outline-variant pt-gutter-sm">
+												<MathText
+													text={currentQuestion.note}
+													className="block text-pretty font-body text-body-sm text-light-on-surface"
+												/>
+											</div>
+										) : null}
+									</article>
+								</section>
+							) : null}
+						</>
+					) : (
+						<article className="flex flex-col gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
+							<div className="flex flex-col gap-gutter-lg border-b border-light-outline-variant pb-gutter-md sm:flex-row sm:items-center sm:justify-between">
+								<div className="flex flex-1 flex-col gap-gutter-xs">
+									<span className="inline-flex items-center self-start rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
+										Subtopic Summary
+									</span>
+									<h2 className="text-balance font-display text-headline-lg text-light-on-surface">
+										{activeSubtopic?.subtopic_name ?? "Subtopic"}
+									</h2>
+									<p className="text-pretty font-body text-body-md text-light-on-surface-variant">
+										Nice work finishing this subtopic. Review your score or
+										click any question below to revisit it.
+									</p>
+								</div>
+								<div className="flex shrink-0 justify-center">
+									<img
+										src={summaryMascot}
+										alt="Er. License Prep mascot reviewing subtopic summary"
+										className="aspect-[4/3] w-32 select-none object-contain mix-blend-multiply"
+									/>
+								</div>
+							</div>
+
+							<div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
+								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md">
+									<span className="font-label text-label-sm text-light-on-surface-variant">
+										Score
+									</span>
+									<span className="font-display text-headline-md tabular-nums text-light-on-surface">
+										{subtopicCorrectCount} / {questions.length}
+									</span>
+								</div>
+								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-success-container p-gutter-md">
+									<span className="font-label text-label-sm text-on-success-container">
+										Accuracy
+									</span>
+									<span className="font-display text-headline-md tabular-nums text-on-success-container">
+										{accuracy}%
+									</span>
+								</div>
+								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md">
+									<span className="font-label text-label-sm text-light-on-surface-variant">
+										Answered
+									</span>
+									<span className="font-display text-headline-md tabular-nums text-light-on-surface">
+										{answeredCount} / {questions.length}
+									</span>
+								</div>
+							</div>
+
+							<div className="flex flex-col gap-gutter-sm">
+								<div className="flex items-center justify-between gap-gutter-md">
+									<h3 className="font-headline text-title-md text-light-on-surface">
+										Question Breakdown
+									</h3>
+									<span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
+										{subtopicCorrectCount} correct · {toReview} to review
+									</span>
+								</div>
+								<div className="flex flex-col gap-gutter-sm">
+									{questions.map((mcq, index) => {
+										const answer = subtopicAnswers[index];
+										const isCorrect = Boolean(answer?.correct);
+										const isAnsweredRow = Boolean(answer);
+										const rowClass = isCorrect
+											? "border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low"
+											: isAnsweredRow
+												? "border-light-error bg-light-error-container/30 hover:bg-light-error-container/50"
+												: "border-light-outline-variant bg-light-surface-container-low hover:border-light-on-surface";
+										const numClass = isCorrect
+											? "bg-success text-on-success"
+											: isAnsweredRow
+												? "bg-light-error text-light-on-error"
+												: "border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
+
+										return (
+											<button
+												key={mcq.id}
+												type="button"
+												onClick={() => openQuestionFromSummary(index)}
+												className={`flex w-full items-center justify-between gap-gutter-md rounded-xl border-2 p-gutter-md text-left transition-colors duration-[120ms] ${rowClass}`}
+											>
+												<div className="flex min-w-0 items-center gap-gutter-md">
+													<span
+														className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-mono-sm ${numClass}`}
+													>
+														Q{index + 1}
+													</span>
+													<MathText
+														text={mcq.question}
+														className="min-w-0 flex-1 text-pretty font-body text-body-md text-light-on-surface"
+													/>
+												</div>
+												{isCorrect ? (
+													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-success bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
+														<CircleCheck
+															className="h-4 w-4"
+															aria-hidden="true"
+														/>
+														<span>{mcq.answer} · Correct</span>
+													</span>
+												) : isAnsweredRow ? (
+													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-light-error bg-light-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-error-container">
+														<CircleXmark
+															className="h-4 w-4"
+															aria-hidden="true"
+														/>
+														<span>
+															Picked {answer?.selected} · Ans {mcq.answer}
+														</span>
+													</span>
+												) : (
+													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+														<span>Unanswered</span>
+													</span>
+												)}
+											</button>
+										);
+									})}
+								</div>
+							</div>
+
+							<footer className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
+								<button
+									type="button"
+									onClick={resetSubtopic}
+									className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none"
+								>
+									<ArrowRotateLeft className="h-4 w-4" aria-hidden="true" />
+									<span>Retry Subtopic</span>
+								</button>
+
+								<button
+									type="button"
+									onClick={goToNextSubtopic}
+									className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+								>
+									<span>Next Subtopic</span>
+									<ArrowRight className="h-4 w-4" aria-hidden="true" />
+								</button>
+							</footer>
+						</article>
+					)}
 				</div>
 			</section>
 		</main>
@@ -695,21 +1051,24 @@ export default function Practice() {
 	const subjectParam = searchParams.get("subject") ?? "";
 	const topicParam = searchParams.get("topic") ?? "";
 	const [data, setData] = useState<PracticeDataResult | null>(null);
-	const [reloadKey, setReloadKey] = useState(0);
+	const [_reloadKey, setReloadKey] = useState(0);
 
 	useEffect(() => {
 		let cancelled = false;
 		setData(null);
-		loadPracticeData(disciplineParam, subjectParam, topicParam).then((result) => {
-			if (!cancelled) setData(result);
-		});
+		loadPracticeData(disciplineParam, subjectParam, topicParam).then(
+			(result) => {
+				if (!cancelled) setData(result);
+			},
+		);
 		return () => {
 			cancelled = true;
 		};
-	}, [disciplineParam, subjectParam, topicParam, reloadKey]);
+	}, [disciplineParam, subjectParam, topicParam]);
 
 	if (!data) return <PracticeSkeleton />;
-	if (!data.ok) return <PracticeError onRetry={() => setReloadKey((k) => k + 1)} />;
+	if (!data.ok)
+		return <PracticeError onRetry={() => setReloadKey((k) => k + 1)} />;
 
 	return (
 		<PracticeContent

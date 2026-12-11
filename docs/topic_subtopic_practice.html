@@ -213,7 +213,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="max-w-5xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-lg">
           <a href="../syllabus-browser/SyllabusBrowser.html" class="flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGxVX4kPQPDsGf4rUE4Z3tYg6WSidTgSCzS_vLMdPW0bm45uQbvSMxflcJtBCIDKQLKAyoAn5LG8r-JrYDvsWkHWbk0UjNx9t_5Dq71SWIxF6WDhacBU-d_-XdNC0OUK4GsGXZWqqWthiyibMelKgztN1L2Qna1K199_9thrScM9b7prfPph40tF_HuGF-w9ZvcxWpu7OD6y07_r-1caMFu6l1RSOJl4gUNdM7wSKgE_7L5iRpKFiiLlA" alt="Er. License Prep mascot logo" class="w-11 h-11 object-contain mix-blend-multiply shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC7GWZlCXN6oK17TIcf4XpwKLd2dopa2KWT7Vv_4pTrlr5ILSBHz-jKDKJrby3DNELA3ZYiYfVxKXc803zDUWPBqhgSV5vbnahhyBKDCzj9T-oQ3qxnYuyLVGWC98Df30qoRrq39SnMaaO_zM2_Vm-3zHy4HSw0ZhELP_46WdwKSoJkZeMghRa0pU1QX467-Ru1aZD-5h_bQQeuJ24TQVN6r-3vYAer6iUK3g9NVl05ZJEm1mrDg_TIMnA" alt="Er. License Prep mascot logo" class="w-11 h-11 object-contain mix-blend-multiply shrink-0">
             <span class="font-brand text-headline-md text-light-on-surface" data-design-text-token="headline-md">Er. License Prep</span>
           </a>
           <nav class="hidden sm:flex items-center gap-gutter-md" aria-label="Primary">
@@ -367,6 +367,67 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div id="study-note-box" class="hidden mt-gutter-xs pt-gutter-sm border-t border-light-outline-variant font-body text-body-sm text-light-on-surface text-pretty"></div>
             </article>
           </section>
+
+          <!-- Subtopic Summary Card (Shown in place of MCQ when subtopic finishes) -->
+          <article id="subtopic-summary-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="hidden bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-lg">
+            <!-- Hero Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-lg pb-gutter-md border-b border-light-outline-variant">
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <span class="inline-flex items-center self-start px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                  Subtopic Summary
+                </span>
+                <h2 id="summary-subtopic-name" class="font-display text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+                  DSB-FC Power &amp; Modulation Index
+                </h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Nice work finishing this subtopic. Review your score or click any question below to revisit it.
+                </p>
+              </div>
+              <div class="shrink-0 flex justify-center">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAqqnQvNEpq0s-u9xKO2_hWH_bYr3zuJoDS0_vQkPofdoEr8vcylEIdYYXERkrCND3K_3JRUGBvyKFCFUp1cB8jAQ1ZV9H8qbjvrk7wF1F7jhL8PA1BE6lNq80QgPlO9eosjS_k_k1s50WF5AEl0BhHnc8cfmwWoHEfvCYxmQHWdV6egTfQWtXvTy8bDnXkdWUnwJ7F82DdhcBAHrklzXOPF1H-x0EleeYImGozH83IFRJASwOMV_p5V0F0nXVAekVF" alt="Er. License Prep mascot reviewing subtopic summary" class="w-32 aspect-[4/3] object-contain mix-blend-multiply select-none">
+              </div>
+            </div>
+
+            <!-- Key Result Metrics -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div class="rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Score</span>
+                <span id="summary-score" class="font-display text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">0 / 3</span>
+              </div>
+              <div class="rounded-lg border-2 border-light-on-surface bg-success-container p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-success-container" data-design-text-token="label-sm">Accuracy</span>
+                <span id="summary-accuracy" class="font-display text-headline-md text-on-success-container tabular-nums" data-design-text-token="headline-md">0%</span>
+              </div>
+              <div class="rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Answered</span>
+                <span id="summary-answered" class="font-display text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">0 / 3</span>
+              </div>
+            </div>
+
+            <!-- Question Breakdown -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <h3 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Question Breakdown</h3>
+                <span id="summary-breakdown-meta" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0 correct</span>
+              </div>
+              <div id="summary-breakdown-list" class="flex flex-col gap-gutter-sm">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Summary Footer Actions -->
+            <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant flex-wrap">
+              <button id="summary-retry-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-all duration-state-change hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-md">Retry Subtopic</span>
+              </button>
+
+              <button id="summary-next-subtopic-btn" type="button" data-component-id="button-primary-lg" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-state-change hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none">
+                <span data-design-text-token="label-md">Next Subtopic</span>
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
 
         </div>
       </section>
@@ -586,6 +647,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let activeTopicId = "am";
     let activeSubtopicId = "dsb-fc-power";
     let currentQIndex = 0;
+    let isShowingSummary = false;
     // Keyed by `${subjectId}:${topicId}:${subtopicId}:${qIndex}` -> selected option index
     const userAnswers = {};
 
@@ -597,6 +659,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const activeTopicLabel = document.getElementById("active-topic-label");
     const activeSubtopicTitle = document.getElementById("active-subtopic-title");
     const questionCounter = document.getElementById("question-counter");
+    const questionCard = document.getElementById("question-card");
     const questionPills = document.getElementById("question-pills");
     const questionStem = document.getElementById("question-stem");
     const optionsList = document.getElementById("options-list");
@@ -614,6 +677,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const scorePill = document.getElementById("score-pill");
     const progressBar = document.getElementById("progress-bar");
     const resetSubtopicBtn = document.getElementById("reset-subtopic-btn");
+    const subtopicSummaryCard = document.getElementById("subtopic-summary-card");
+    const summarySubtopicName = document.getElementById("summary-subtopic-name");
+    const summaryScore = document.getElementById("summary-score");
+    const summaryAccuracy = document.getElementById("summary-accuracy");
+    const summaryAnswered = document.getElementById("summary-answered");
+    const summaryBreakdownMeta = document.getElementById("summary-breakdown-meta");
+    const summaryBreakdownList = document.getElementById("summary-breakdown-list");
+    const summaryRetryBtn = document.getElementById("summary-retry-btn");
+    const summaryNextSubtopicBtn = document.getElementById("summary-next-subtopic-btn");
 
     function getActiveSubject() {
       return SUBJECT_DATA[activeSubjectIndex];
@@ -736,6 +808,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               activeTopicId = topic.id;
               activeSubtopicId = sub.id;
               currentQIndex = 0;
+              isShowingSummary = false;
               renderSidebar();
               renderQuestion();
             });
@@ -751,6 +824,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function renderQuestion() {
+      questionCard.classList.remove("hidden");
+      subtopicSummaryCard.classList.add("hidden");
+
       const topic = getActiveTopic();
       const sub = getActiveSubtopic();
       const questions = sub.questions;
@@ -861,11 +937,121 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // Prev / Next buttons
       prevBtn.disabled = currentQIndex === 0;
       const isLastQuestion = currentQIndex === questions.length - 1;
-      nextBtnLabel.textContent = isLastQuestion ? "Next Subtopic" : "Next Question";
+      nextBtnLabel.textContent = isLastQuestion ? "Finish Subtopic" : "Next Question";
 
       updateHeaderAndScore();
-      renderMathIn(document.getElementById("question-card"));
+      renderMathIn(questionCard);
       renderMathIn(feedbackSection);
+    }
+
+    function advanceToNextSubtopic() {
+      const subj = getActiveSubject();
+      const topic = getActiveTopic();
+      const sub = getActiveSubtopic();
+      const flat = [];
+      subj.topics.forEach((t) => t.subtopics.forEach((st) => flat.push({ tId: t.id, stId: st.id })));
+      const curIdx = flat.findIndex((x) => x.tId === topic.id && x.stId === sub.id);
+      const next = flat[(curIdx + 1) % flat.length];
+      activeTopicId = next.tId;
+      expandedTopicIds.add(next.tId);
+      activeSubtopicId = next.stId;
+      currentQIndex = 0;
+      isShowingSummary = false;
+      renderSidebar();
+      renderQuestion();
+    }
+
+    function renderSubtopicSummary() {
+      const topic = getActiveTopic();
+      const sub = getActiveSubtopic();
+      const questions = sub.questions;
+      const letters = ["A", "B", "C", "D", "E"];
+
+      questionCard.classList.add("hidden");
+      feedbackSection.classList.add("hidden");
+      subtopicSummaryCard.classList.remove("hidden");
+
+      activeTopicLabel.textContent = `Topic: ${topic.name}`;
+      activeSubtopicTitle.textContent = sub.name;
+      questionCounter.textContent = "Summary";
+      progressBar.style.width = "100%";
+
+      summarySubtopicName.textContent = sub.name;
+
+      let correctCount = 0;
+      let answeredCount = 0;
+      summaryBreakdownList.innerHTML = "";
+
+      questions.forEach((qObj, idx) => {
+        const picked = userAnswers[answerKey(idx)];
+        const isAnswered = picked !== undefined;
+        const isCorrect = isAnswered && picked === qObj.a;
+        if (isAnswered) answeredCount++;
+        if (isCorrect) correctCount++;
+
+        const row = document.createElement("button");
+        row.type = "button";
+        let rowCls = "w-full text-left flex items-center justify-between gap-gutter-md p-gutter-md rounded-xl border-2 transition-colors duration-state-change ";
+        let numCls = "inline-flex items-center justify-center w-8 h-8 rounded-md font-mono text-mono-sm shrink-0 ";
+        let statusHtml = "";
+
+        if (isCorrect) {
+          rowCls += "border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low";
+          numCls += "bg-success text-on-success";
+          statusHtml = `
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border border-success bg-success-container text-on-success-container font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+              <span>${letters[qObj.a]} · Correct</span>
+            </span>
+          `;
+        } else if (isAnswered) {
+          rowCls += "border-light-error bg-light-error-container/30 hover:bg-light-error-container/50";
+          numCls += "bg-light-error text-light-on-error";
+          statusHtml = `
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border border-light-error bg-light-error-container text-light-on-error-container font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">cancel</span>
+              <span>Picked ${letters[picked]} · Ans ${letters[qObj.a]}</span>
+            </span>
+          `;
+        } else {
+          rowCls += "border-light-outline-variant bg-light-surface-container-low hover:border-light-on-surface";
+          numCls += "bg-light-surface-container text-light-on-surface-variant border border-light-outline-variant";
+          statusHtml = `
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">
+              <span>Unanswered</span>
+            </span>
+          `;
+        }
+
+        row.className = rowCls;
+        row.innerHTML = `
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="${numCls}" data-design-text-token="mono-sm">Q${idx + 1}</span>
+            <span class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">${qObj.q}</span>
+          </div>
+          ${statusHtml}
+        `;
+
+        row.addEventListener("click", () => {
+          isShowingSummary = false;
+          currentQIndex = idx;
+          renderQuestion();
+        });
+
+        summaryBreakdownList.appendChild(row);
+      });
+
+      const total = questions.length;
+      const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const toReview = total - correctCount;
+
+      summaryScore.textContent = `${correctCount} / ${total}`;
+      summaryAccuracy.textContent = `${accuracy}%`;
+      summaryAnswered.textContent = `${answeredCount} / ${total}`;
+      summaryBreakdownMeta.textContent = `${correctCount} correct · ${toReview} to review`;
+
+      updateHeaderAndScore();
+      renderMathIn(subtopicSummaryCard);
     }
 
     subjectSwitcher.addEventListener("change", (e) => {
@@ -875,6 +1061,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       expandedTopicIds = new Set([activeTopicId]);
       activeSubtopicId = subj.topics[0].subtopics[0].id;
       currentQIndex = 0;
+      isShowingSummary = false;
       renderSidebar();
       renderQuestion();
     });
@@ -887,25 +1074,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     });
 
     nextBtn.addEventListener("click", () => {
-      const subj = getActiveSubject();
-      const topic = getActiveTopic();
       const sub = getActiveSubtopic();
       if (currentQIndex < sub.questions.length - 1) {
         currentQIndex++;
         renderQuestion();
         return;
       }
-      // Advance to next subtopic in the subject
-      const flat = [];
-      subj.topics.forEach((t) => t.subtopics.forEach((st) => flat.push({ tId: t.id, stId: st.id })));
-      const curIdx = flat.findIndex((x) => x.tId === topic.id && x.stId === sub.id);
-      const next = flat[(curIdx + 1) % flat.length];
-      activeTopicId = next.tId;
-      expandedTopicIds.add(next.tId);
-      activeSubtopicId = next.stId;
-      currentQIndex = 0;
-      renderSidebar();
-      renderQuestion();
+      isShowingSummary = true;
+      renderSubtopicSummary();
     });
 
     toggleNoteBtn.addEventListener("click", () => {
@@ -920,7 +1096,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         delete userAnswers[answerKey(idx)];
       });
       currentQIndex = 0;
+      isShowingSummary = false;
       renderQuestion();
+    });
+
+    summaryRetryBtn.addEventListener("click", () => {
+      const sub = getActiveSubtopic();
+      sub.questions.forEach((_, idx) => {
+        delete userAnswers[answerKey(idx)];
+      });
+      currentQIndex = 0;
+      isShowingSummary = false;
+      renderQuestion();
+    });
+
+    summaryNextSubtopicBtn.addEventListener("click", () => {
+      advanceToNextSubtopic();
     });
 
     window.addEventListener("DOMContentLoaded", () => {

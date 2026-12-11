@@ -45,6 +45,9 @@ export default function Navbar() {
 						<NavLink to="/contact" className={navLinkClass}>
 							Contact Us
 						</NavLink>
+						<NavLink to="/support" className={navLinkClass}>
+							Support Us
+						</NavLink>
 					</nav>
 				</div>
 

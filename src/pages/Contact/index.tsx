@@ -1,17 +1,245 @@
+import {
+	ArrowUpRight,
+	Briefcase,
+	Camera,
+	Envelope,
+	Globe,
+	MapPin,
+	PaperPlane,
+} from "@gravity-ui/icons";
+import { type FormEvent, useState } from "react";
+import contactMascot from "../../assets/pages/contact/contact-mascot.png";
+
+const fieldClass =
+	"w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary";
+const labelClass =
+	"mb-gutter-xs block font-label text-label-sm text-light-on-surface";
+
+const connectLinks = [
+	{
+		label: "bibekchand843@gmail.com",
+		href: "mailto:bibekchand843@gmail.com",
+		Icon: Envelope,
+		iconClass: "text-light-primary",
+		mono: true,
+		external: false,
+	},
+	{
+		label: "LinkedIn · /in/bibekchand843",
+		href: "https://www.linkedin.com/in/bibekchand843/",
+		Icon: Briefcase,
+		iconClass: "text-light-primary",
+		mono: false,
+		external: true,
+	},
+	{
+		label: "Instagram · @crap_momo",
+		href: "https://www.instagram.com/crap_momo/",
+		Icon: Camera,
+		iconClass: "text-accent-orange",
+		mono: false,
+		external: true,
+	},
+	{
+		label: "Facebook · /bibek.chand.927",
+		href: "https://www.facebook.com/bibek.chand.927",
+		Icon: Globe,
+		iconClass: "text-light-primary",
+		mono: false,
+		external: true,
+	},
+];
+
 export default function Contact() {
+	const [sent, setSent] = useState(false);
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		event.currentTarget.reset();
+		setSent(true);
+	};
+
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-section">
-			<section className="rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
-				<span className="inline-flex items-center rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
+			<section className="flex max-w-2xl flex-col gap-gutter-sm">
+				<span className="inline-flex items-center self-start gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container shadow-cartoon-sm">
 					Contact Us
 				</span>
-				<h1 className="mt-gutter-md font-display text-display-lg-mobile text-light-on-surface md:text-display-lg">
-					Contact screen placeholder
+				<h1 className="text-balance font-display text-display-lg-mobile text-light-on-surface md:text-display-lg">
+					Get in touch with our team
 				</h1>
-				<p className="mt-gutter-sm max-w-2xl font-body text-body-lg text-light-on-surface-variant">
-					Share the Contact Us design file when you’re ready and I’ll implement
-					it screen-by-screen.
+				<p className="text-pretty font-body text-body-lg text-light-on-surface-variant">
+					Spot a typo in a derivation, want to suggest a new NEC syllabus topic,
+					or need help with your practice sets? Drop us a note below.
 				</p>
+			</section>
+
+			<section className="grid grid-cols-1 items-stretch gap-gutter-xl md:grid-cols-12">
+				<div className="flex flex-col gap-gutter-lg md:col-span-7">
+					<form
+						onSubmit={handleSubmit}
+						className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon"
+					>
+						<div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+							<div>
+								<label htmlFor="contact-name" className={labelClass}>
+									Your Name
+								</label>
+								<input
+									id="contact-name"
+									name="name"
+									type="text"
+									required
+									placeholder="Ram Shah"
+									className={fieldClass}
+								/>
+							</div>
+							<div>
+								<label htmlFor="contact-email" className={labelClass}>
+									Email Address
+								</label>
+								<input
+									id="contact-email"
+									name="email"
+									type="email"
+									required
+									placeholder="ram@example.edu.np"
+									className={fieldClass}
+								/>
+							</div>
+						</div>
+
+						<div>
+							<label htmlFor="contact-message" className={labelClass}>
+								Message
+							</label>
+							<textarea
+								id="contact-message"
+								name="message"
+								rows={4}
+								required
+								placeholder="Share question feedback, syllabus requests, or anything else..."
+								className={fieldClass}
+							/>
+						</div>
+
+						<div className="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+							<span
+								role="status"
+								aria-live="polite"
+								className={
+									sent
+										? "font-body text-body-sm text-success"
+										: "hidden font-body text-body-sm text-success"
+								}
+							>
+								Message sent! We will reply soon.
+							</span>
+							<button
+								type="submit"
+								className="ml-auto inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+							>
+								<span>Send Message</span>
+								<PaperPlane className="h-4 w-4" aria-hidden="true" />
+							</button>
+						</div>
+					</form>
+
+					<section
+						aria-labelledby="connect-heading"
+						className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon"
+					>
+						<div className="flex flex-col gap-gutter-xs">
+							<span className="inline-flex items-center self-start rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
+								Developer
+							</span>
+							<h2
+								id="connect-heading"
+								className="font-headline text-headline-md text-light-on-surface"
+							>
+								Connect with Bibek Chand
+							</h2>
+							<p className="text-pretty font-body text-body-sm text-light-on-surface-variant">
+								Reach out directly for collaborations, bug reports, or NEC
+								syllabus suggestions.
+							</p>
+						</div>
+
+						<div className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+							{connectLinks.map((link) => (
+								<a
+									key={link.href}
+									href={link.href}
+									target={link.external ? "_blank" : undefined}
+									rel={link.external ? "noopener noreferrer" : undefined}
+									className="group flex items-center justify-between gap-gutter-sm rounded-lg border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-sm shadow-cartoon-sm transition-colors duration-[120ms] hover:bg-light-surface-container-low"
+								>
+									<div className="flex min-w-0 items-center gap-gutter-sm">
+										<link.Icon
+											className={`h-4 w-4 shrink-0 ${link.iconClass}`}
+											aria-hidden="true"
+										/>
+										<span
+											className={`truncate text-light-on-surface ${
+												link.mono
+													? "font-mono text-mono-sm"
+													: "font-label text-label-md"
+											}`}
+										>
+											{link.label}
+										</span>
+									</div>
+									<ArrowUpRight
+										className="h-4 w-4 shrink-0 text-light-on-surface-variant transition-colors duration-[120ms] group-hover:text-light-primary"
+										aria-hidden="true"
+									/>
+								</a>
+							))}
+						</div>
+					</section>
+				</div>
+
+				<aside className="flex flex-col overflow-hidden rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon md:col-span-5">
+					<img
+						src={contactMascot}
+						alt="Happy mascot puppy celebrating with a pencil"
+						className="aspect-[4/3] w-full select-none border-b-2 border-light-on-surface bg-light-surface-container-low object-cover"
+					/>
+					<div className="flex flex-1 flex-col justify-between gap-gutter-md p-gutter-xl">
+						<div className="flex flex-col gap-gutter-sm">
+							<h2 className="font-headline text-title-md text-light-on-surface">
+								Direct Support
+							</h2>
+							<p className="font-body text-body-sm text-light-on-surface-variant">
+								We review every syllabus correction and question suggestion
+								within 24 hours.
+							</p>
+						</div>
+						<div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+							<a
+								href="mailto:bibekchand843@gmail.com"
+								className="flex items-center gap-gutter-sm"
+							>
+								<Envelope
+									className="h-4 w-4 shrink-0 text-light-primary"
+									aria-hidden="true"
+								/>
+								<span className="font-mono text-mono-sm text-light-on-surface">
+									bibekchand843@gmail.com
+								</span>
+							</a>
+							<div className="flex items-center gap-gutter-sm">
+								<MapPin
+									className="h-4 w-4 shrink-0 text-light-primary"
+									aria-hidden="true"
+								/>
+								<span className="font-body text-body-sm text-light-on-surface-variant">
+									Dhapakhel - 24, Lalitpur, Nepal
+								</span>
+							</div>
+						</div>
+					</div>
+				</aside>
 			</section>
 		</main>
 	);
