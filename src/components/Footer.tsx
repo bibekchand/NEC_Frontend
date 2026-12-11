@@ -6,7 +6,7 @@ export default function Footer() {
 		<footer className="mt-gutter-xl border-t-2 border-light-on-surface bg-light-surface-container-lowest">
 			<div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-gutter-sm px-page-margin py-gutter-md sm:flex-row">
 				<span className="text-center font-script text-sm leading-5 text-light-on-surface sm:text-left">
-					Made with care ❤️ by Bibek Chand
+					Made with ❤️ by Bibek Chand
 				</span>
 				<div className="flex items-center gap-gutter-md">
 					<Link
