@@ -9,12 +9,14 @@ import {
 	CircleInfo,
 	CircleXmark,
 } from "@gravity-ui/icons";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import summaryMascot from "../../assets/pages/practice/topic-practice-corgi.png";
 import MathText from "../../components/MathText";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
-import type { Mcq, Topic } from "../../services/syllabus";
+import { queryKeys } from "../../constants/queryKeys";
+import type { Mcq, Subject, Syllabus } from "../../services/syllabus";
 import {
 	getMcqsBySubtopic,
 	getSubjects,
@@ -53,72 +55,6 @@ type AnswerState = {
 	selected: OptionKey;
 	correct: boolean;
 };
-
-type PracticeDataResult =
-	| {
-			ok: true;
-			syllabi: Awaited<ReturnType<typeof getSyllabus>>;
-			subjects: Awaited<ReturnType<typeof getSubjects>>;
-			topics: Topic[];
-			activeSyllabusCode: string;
-			activeSubjectCode: string;
-			initialTopicCode: string;
-			initialSubtopicCode: string;
-	  }
-	| { ok: false };
-
-async function loadPracticeData(
-	disciplineParam: string,
-	subjectParam: string,
-	topicParam: string,
-): Promise<PracticeDataResult> {
-	try {
-		const syllabi = sortSyllabi(await getSyllabus());
-		const subjectLists = await Promise.all(
-			syllabi.map((syllabus) => getSubjects(syllabus.syllabus_code)),
-		);
-
-		const storedCode = useSelectionStore.getState().selectedSyllabusCode;
-		const chosenSyllabus =
-			syllabi.find((syllabus) => syllabus.syllabus_code === disciplineParam) ??
-			syllabi.find((syllabus) => syllabus.syllabus_code === storedCode) ??
-			syllabi.find(
-				(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
-			) ??
-			syllabi[0] ??
-			null;
-
-		const chosenSyllabusIndex = chosenSyllabus
-			? syllabi.findIndex(
-					(syllabus) => syllabus.syllabus_code === chosenSyllabus.syllabus_code,
-				)
-			: -1;
-		const subjects =
-			chosenSyllabusIndex >= 0 ? (subjectLists[chosenSyllabusIndex] ?? []) : [];
-		const chosenSubject =
-			subjects.find((subject) => subject.subject_code === subjectParam) ??
-			subjects[0] ??
-			null;
-		const topics = chosenSubject
-			? await getSubjectTopicsAndSubtopics(chosenSubject.subject_code)
-			: [];
-		const chosenTopic =
-			topics.find((topic) => topic.topic_code === topicParam) ?? topics[0];
-
-		return {
-			ok: true,
-			syllabi,
-			subjects,
-			topics,
-			activeSyllabusCode: chosenSyllabus?.syllabus_code ?? "",
-			activeSubjectCode: chosenSubject?.subject_code ?? "",
-			initialTopicCode: chosenTopic?.topic_code ?? "",
-			initialSubtopicCode: chosenTopic?.subtopics[0]?.subtopic_code ?? "",
-		};
-	} catch {
-		return { ok: false };
-	}
-}
 
 function PracticeSkeleton() {
 	return (
@@ -159,48 +95,129 @@ function PracticeError({ onRetry }: { onRetry: () => void }) {
 	);
 }
 
-type PracticeData = Extract<PracticeDataResult, { ok: true }>;
-type McqCacheEntry = {
-	status: "loading" | "ready" | "error";
-	data: Mcq[];
+type PracticeContentProps = {
+	syllabi: Syllabus[];
+	subjects: Subject[];
+	activeSyllabusCode: string;
+	initialSubjectCode: string;
+	initialTopicCode: string;
 };
 
-function PracticeContent({ data }: { data: PracticeData }) {
-	const [activeSubjectCode, setActiveSubjectCode] = useState(
-		data.activeSubjectCode,
-	);
-	const [topics, setTopics] = useState<Topic[]>(data.topics);
-	const [topicsLoading, setTopicsLoading] = useState(false);
-	const [activeTopicCode, setActiveTopicCode] = useState(data.initialTopicCode);
-	const [activeSubtopicCode, setActiveSubtopicCode] = useState(
-		data.initialSubtopicCode,
-	);
+function PracticeContent({
+	syllabi,
+	subjects,
+	activeSyllabusCode,
+	initialSubjectCode,
+	initialTopicCode,
+}: PracticeContentProps) {
+	const [activeSubjectCode, setActiveSubjectCode] =
+		useState(initialSubjectCode);
+	const [activeTopicCode, setActiveTopicCode] = useState(initialTopicCode);
+	const [activeSubtopicCode, setActiveSubtopicCode] = useState("");
 	const [expandedTopicCodes, setExpandedTopicCodes] = useState<string[]>(
-		data.initialTopicCode ? [data.initialTopicCode] : [],
+		initialTopicCode ? [initialTopicCode] : [],
 	);
 	const [questionIndex, setQuestionIndex] = useState(0);
 	const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
 	const [isShowingSummary, setIsShowingSummary] = useState(false);
 	const [showNote, setShowNote] = useState(false);
-	const [mcqsBySubtopic, setMcqsBySubtopic] = useState<
-		Record<string, McqCacheEntry>
-	>({});
-	const mcqsCacheRef = useRef<Record<string, McqCacheEntry["status"]>>({});
-	const subjectRequestRef = useRef(0);
-	const [mcqNonce, setMcqNonce] = useState(0);
+	const didInitTopicRef = useRef(false);
 
 	const activeSyllabus =
-		data.syllabi.find(
-			(syllabus) => syllabus.syllabus_code === data.activeSyllabusCode,
-		) ?? data.syllabi[0];
+		syllabi.find((syllabus) => syllabus.syllabus_code === activeSyllabusCode) ??
+		syllabi[0];
 	const activeVisual = getDisciplineVisual(
 		activeSyllabus?.syllabus_code,
-		activeSyllabus ? data.syllabi.indexOf(activeSyllabus) : 0,
+		activeSyllabus ? syllabi.indexOf(activeSyllabus) : 0,
 	);
 	const activeSubject =
-		data.subjects.find(
-			(subject) => subject.subject_code === activeSubjectCode,
-		) ?? data.subjects[0];
+		subjects.find((subject) => subject.subject_code === activeSubjectCode) ??
+		subjects[0];
+
+	const topicsQuery = useQuery({
+		queryKey: queryKeys.subjects.topicsAndSubtopics(
+			activeSubject?.subject_code ?? "",
+		),
+		queryFn: () =>
+			getSubjectTopicsAndSubtopics(activeSubject?.subject_code ?? ""),
+		enabled: Boolean(activeSubject?.subject_code),
+		staleTime: 30 * 60 * 1000,
+	});
+
+	const topics = topicsQuery.data ?? [];
+
+	// Initialize/sync topic + subtopic when topics load or subject changes.
+	useEffect(() => {
+		if (!topics.length) return;
+
+		const topicExists = topics.some((t) => t.topic_code === activeTopicCode);
+		const nextTopic = topicExists
+			? topics.find((t) => t.topic_code === activeTopicCode)
+			: topics[0];
+		const nextTopicCode = nextTopic?.topic_code ?? "";
+		const subtopicExists = nextTopic?.subtopics.some(
+			(s) => s.subtopic_code === activeSubtopicCode,
+		);
+		const nextSubtopicCode = subtopicExists
+			? activeSubtopicCode
+			: (nextTopic?.subtopics[0]?.subtopic_code ?? "");
+
+		if (!didInitTopicRef.current) {
+			// First load: honor initialTopicCode if present.
+			const initialTopic =
+				topics.find((t) => t.topic_code === initialTopicCode) ?? topics[0];
+			const initialTopicCodeResolved = initialTopic?.topic_code ?? "";
+			const initialSubtopicCodeResolved =
+				initialTopic?.subtopics[0]?.subtopic_code ?? "";
+			setActiveTopicCode(initialTopicCodeResolved);
+			setActiveSubtopicCode(initialSubtopicCodeResolved);
+			setExpandedTopicCodes(
+				initialTopicCodeResolved ? [initialTopicCodeResolved] : [],
+			);
+			didInitTopicRef.current = true;
+			return;
+		}
+
+		if (nextTopicCode !== activeTopicCode) {
+			setActiveTopicCode(nextTopicCode);
+		}
+		if (nextSubtopicCode !== activeSubtopicCode) {
+			setActiveSubtopicCode(nextSubtopicCode);
+		}
+		setExpandedTopicCodes((current) => {
+			if (nextTopicCode && !current.includes(nextTopicCode)) {
+				return [...current, nextTopicCode];
+			}
+			return current;
+		});
+	}, [topics, activeTopicCode, activeSubtopicCode, initialTopicCode]);
+
+	// When subject changes, reset topic init so we pick first topic of new subject.
+	const prevSubjectRef = useRef(activeSubjectCode);
+	useEffect(() => {
+		if (prevSubjectRef.current !== activeSubjectCode) {
+			prevSubjectRef.current = activeSubjectCode;
+			didInitTopicRef.current = true; // treat as initialized; we'll pick first topic below
+			setActiveTopicCode("");
+			setActiveSubtopicCode("");
+			setExpandedTopicCodes([]);
+			setQuestionIndex(0);
+			setAnswers({});
+			setIsShowingSummary(false);
+			setShowNote(false);
+		}
+	}, [activeSubjectCode]);
+
+	// When topics arrive for a subject and no topic selected, select first.
+	useEffect(() => {
+		if (!topics.length) return;
+		if (!activeTopicCode) {
+			const first = topics[0];
+			setActiveTopicCode(first.topic_code);
+			setActiveSubtopicCode(first.subtopics[0]?.subtopic_code ?? "");
+			setExpandedTopicCodes(first.topic_code ? [first.topic_code] : []);
+		}
+	}, [topics, activeTopicCode]);
 
 	const activeTopic =
 		topics.find((topic) => topic.topic_code === activeTopicCode) ?? topics[0];
@@ -209,59 +226,16 @@ function PracticeContent({ data }: { data: PracticeData }) {
 			(subtopic) => subtopic.subtopic_code === activeSubtopicCode,
 		) ?? activeTopic?.subtopics[0];
 
-	useEffect(() => {
-		const code = activeSubtopicCode;
-		if (!code) return;
-		if (
-			mcqsCacheRef.current[code] === "loading" ||
-			mcqsCacheRef.current[code] === "ready"
-		) {
-			return;
-		}
+	const mcqsQuery = useQuery({
+		queryKey: queryKeys.mcqs.bySubtopic(activeSubtopic?.subtopic_code ?? ""),
+		queryFn: () => getMcqsBySubtopic(activeSubtopic?.subtopic_code ?? ""),
+		enabled: Boolean(activeSubtopic?.subtopic_code),
+		staleTime: 10 * 60 * 1000,
+	});
 
-		let cancelled = false;
-		mcqsCacheRef.current[code] = "loading";
-		setMcqsBySubtopic((current) => ({
-			...current,
-			[code]: { status: "loading", data: [] },
-		}));
-
-		getMcqsBySubtopic(code)
-			.then((mcqs) => {
-				if (cancelled) return;
-				mcqsCacheRef.current[code] = "ready";
-				setMcqsBySubtopic((current) => ({
-					...current,
-					[code]: { status: "ready", data: mcqs },
-				}));
-			})
-			.catch(() => {
-				if (cancelled) return;
-				mcqsCacheRef.current[code] = "error";
-				setMcqsBySubtopic((current) => ({
-					...current,
-					[code]: { status: "error", data: [] },
-				}));
-			});
-
-		return () => {
-			cancelled = true;
-			// allow retry on remount/revisit if it never resolved
-			if (mcqsCacheRef.current[code] === "loading") {
-				delete mcqsCacheRef.current[code];
-			}
-		};
-	}, [activeSubtopicCode, mcqNonce]);
-
-	const activeMcqState = activeSubtopicCode
-		? mcqsBySubtopic[activeSubtopicCode]
-		: undefined;
-	const questions =
-		activeMcqState?.status === "ready" ? activeMcqState.data : [];
-	const questionsLoading =
-		Boolean(activeSubtopicCode) &&
-		(!activeMcqState || activeMcqState.status === "loading");
-	const questionsError = activeMcqState?.status === "error";
+	const questions = (mcqsQuery.data ?? []) as Mcq[];
+	const questionsLoading = mcqsQuery.isPending && !mcqsQuery.data;
+	const questionsError = mcqsQuery.isError && !mcqsQuery.data;
 
 	const safeQuestionIndex =
 		questions.length === 0 ? 0 : Math.min(questionIndex, questions.length - 1);
@@ -297,43 +271,8 @@ function PracticeContent({ data }: { data: PracticeData }) {
 		setShowNote(false);
 	};
 
-	const changeSubject = async (subjectCode: string) => {
-		const requestId = subjectRequestRef.current + 1;
-		subjectRequestRef.current = requestId;
+	const changeSubject = (subjectCode: string) => {
 		setActiveSubjectCode(subjectCode);
-		setTopicsLoading(true);
-		setIsShowingSummary(false);
-		setShowNote(false);
-		setQuestionIndex(0);
-		setAnswers({});
-
-		try {
-			const nextTopics = await getSubjectTopicsAndSubtopics(subjectCode);
-			if (subjectRequestRef.current !== requestId) return;
-			const nextTopic = nextTopics[0];
-			const nextSubtopic = nextTopic?.subtopics[0];
-			setTopics(nextTopics);
-			setActiveTopicCode(nextTopic?.topic_code ?? "");
-			setActiveSubtopicCode(nextSubtopic?.subtopic_code ?? "");
-			setExpandedTopicCodes(
-				nextTopic?.topic_code ? [nextTopic.topic_code] : [],
-			);
-			setMcqsBySubtopic({});
-			mcqsCacheRef.current = {};
-			setMcqNonce((n) => n + 1);
-		} catch {
-			if (subjectRequestRef.current !== requestId) return;
-			setTopics([]);
-			setActiveTopicCode("");
-			setActiveSubtopicCode("");
-			setMcqsBySubtopic({});
-			mcqsCacheRef.current = {};
-			setMcqNonce((n) => n + 1);
-		} finally {
-			if (subjectRequestRef.current === requestId) {
-				setTopicsLoading(false);
-			}
-		}
 	};
 
 	const selectOption = (letter: OptionKey) => {
@@ -414,15 +353,7 @@ function PracticeContent({ data }: { data: PracticeData }) {
 	};
 
 	const retryQuestions = () => {
-		const code = activeSubtopicCode;
-		if (!code) return;
-		delete mcqsCacheRef.current[code];
-		setMcqsBySubtopic((current) => {
-			const next = { ...current };
-			delete next[code];
-			return next;
-		});
-		setMcqNonce((n) => n + 1);
+		void mcqsQuery.refetch();
 	};
 
 	const isAnswered = Boolean(currentAnswer);
@@ -446,6 +377,8 @@ function PracticeContent({ data }: { data: PracticeData }) {
 			: 0;
 	const toReview = questions.length - subtopicCorrectCount;
 	const options = currentQuestion ? optionEntries(currentQuestion) : [];
+
+	const topicsLoading = topicsQuery.isPending && !topicsQuery.data;
 
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
@@ -495,12 +428,12 @@ function PracticeContent({ data }: { data: PracticeData }) {
 							id="subject-switcher"
 							value={activeSubject?.subject_code ?? ""}
 							onChange={(event) => {
-								void changeSubject(event.target.value);
+								changeSubject(event.target.value);
 							}}
-							disabled={data.subjects.length === 0 || topicsLoading}
+							disabled={subjects.length === 0 || topicsQuery.isFetching}
 							className="rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface shadow-cartoon-sm focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary disabled:cursor-not-allowed disabled:opacity-60"
 						>
-							{data.subjects.map((subject) => (
+							{subjects.map((subject) => (
 								<option key={subject.subject_code} value={subject.subject_code}>
 									{subject.subject_code} · {subject.subject_name}
 								</option>
@@ -1050,30 +983,84 @@ export default function Practice() {
 	const disciplineParam = searchParams.get("discipline") ?? "";
 	const subjectParam = searchParams.get("subject") ?? "";
 	const topicParam = searchParams.get("topic") ?? "";
-	const [data, setData] = useState<PracticeDataResult | null>(null);
-	const [_reloadKey, setReloadKey] = useState(0);
 
-	useEffect(() => {
-		let cancelled = false;
-		setData(null);
-		loadPracticeData(disciplineParam, subjectParam, topicParam).then(
-			(result) => {
-				if (!cancelled) setData(result);
-			},
+	const syllabusQuery = useQuery({
+		queryKey: queryKeys.syllabus.all(),
+		queryFn: getSyllabus,
+		staleTime: 30 * 60 * 1000,
+	});
+
+	const syllabi = sortSyllabi(syllabusQuery.data ?? []);
+
+	const subjectQueries = useQueries({
+		queries: syllabi.map((syllabus) => ({
+			queryKey: queryKeys.syllabus.subjects(syllabus.syllabus_code),
+			queryFn: () => getSubjects(syllabus.syllabus_code),
+			staleTime: 30 * 60 * 1000,
+			enabled: syllabi.length > 0,
+		})),
+	});
+
+	const allSubjectsLoaded =
+		syllabi.length > 0 &&
+		subjectQueries.length === syllabi.length &&
+		subjectQueries.every((q) => q.data !== undefined);
+
+	const isInitialLoading =
+		syllabusQuery.isPending || (syllabi.length > 0 && !allSubjectsLoaded);
+
+	const hasInitialError =
+		(syllabusQuery.isError && !syllabusQuery.data) ||
+		(syllabi.length > 0 &&
+			subjectQueries.some((q) => q.isError && !q.data) &&
+			!allSubjectsLoaded);
+
+	if (isInitialLoading) return <PracticeSkeleton />;
+
+	if (hasInitialError || !syllabusQuery.data) {
+		return (
+			<PracticeError
+				onRetry={() => {
+					void syllabusQuery.refetch();
+					for (const q of subjectQueries) void q.refetch();
+				}}
+			/>
 		);
-		return () => {
-			cancelled = true;
-		};
-	}, [disciplineParam, subjectParam, topicParam]);
+	}
 
-	if (!data) return <PracticeSkeleton />;
-	if (!data.ok)
-		return <PracticeError onRetry={() => setReloadKey((k) => k + 1)} />;
+	const storedCode = useSelectionStore.getState().selectedSyllabusCode;
+	const chosenSyllabus =
+		syllabi.find((syllabus) => syllabus.syllabus_code === disciplineParam) ??
+		syllabi.find((syllabus) => syllabus.syllabus_code === storedCode) ??
+		syllabi.find(
+			(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
+		) ??
+		syllabi[0] ??
+		null;
+
+	const chosenSyllabusIndex = chosenSyllabus
+		? syllabi.findIndex(
+				(syllabus) => syllabus.syllabus_code === chosenSyllabus.syllabus_code,
+			)
+		: -1;
+	const subjects =
+		chosenSyllabusIndex >= 0
+			? ((subjectQueries[chosenSyllabusIndex]?.data as Subject[] | undefined) ??
+				[])
+			: [];
+	const chosenSubject =
+		subjects.find((subject) => subject.subject_code === subjectParam) ??
+		subjects[0] ??
+		null;
 
 	return (
 		<PracticeContent
-			key={`${data.activeSyllabusCode}:${data.activeSubjectCode}`}
-			data={data}
+			key={`${chosenSyllabus?.syllabus_code ?? ""}:${chosenSubject?.subject_code ?? ""}:${topicParam}`}
+			syllabi={syllabi}
+			subjects={subjects}
+			activeSyllabusCode={chosenSyllabus?.syllabus_code ?? ""}
+			initialSubjectCode={chosenSubject?.subject_code ?? ""}
+			initialTopicCode={topicParam}
 		/>
 	);
 }

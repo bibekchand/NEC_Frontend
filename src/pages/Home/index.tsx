@@ -1,9 +1,11 @@
 import { ArrowRight, BookOpen, Magnifier } from "@gravity-ui/icons";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import syllabusHeroCorgi from "../../assets/pages/home/syllabus-hero-corgi.png";
 import { getDisciplineVisual } from "../../constants/disciplineVisuals";
-import type { Subject, Syllabus } from "../../services/syllabus";
+import { queryKeys } from "../../constants/queryKeys";
+import type { Subject } from "../../services/syllabus";
 import { getSubjects, getSyllabus } from "../../services/syllabus";
 import {
 	DEFAULT_SYLLABUS_CODE,
@@ -22,9 +24,10 @@ type SubjectsEntry = {
 	data?: Subject[];
 	loading: boolean;
 	error?: string;
+	refetch?: () => void;
 };
 
-function topicMatches(query, topicName, subjectName) {
+function topicMatches(query: string, topicName: string, subjectName: string) {
 	if (!query) return true;
 	const q = query.toLowerCase();
 	return (
@@ -32,7 +35,7 @@ function topicMatches(query, topicName, subjectName) {
 	);
 }
 
-function subtopicLabel(count) {
+function subtopicLabel(count: number) {
 	return `${count} ${count === 1 ? "subtopic" : "subtopics"}`;
 }
 
@@ -77,13 +80,6 @@ function SubjectCardSkeleton() {
 }
 
 export default function Home() {
-	const [syllabi, setSyllabi] = useState<Syllabus[]>([]);
-	const [syllabusStatus, setSyllabusStatus] = useState<
-		"loading" | "ready" | "error"
-	>("loading");
-	const [subjectsByCode, setSubjectsByCode] = useState<
-		Record<string, SubjectsEntry>
-	>({});
 	const selectedSyllabusCode = useSelectionStore((s) => s.selectedSyllabusCode);
 	const setSelectedSyllabusCode = useSelectionStore(
 		(s) => s.setSelectedSyllabusCode,
@@ -93,66 +89,63 @@ export default function Home() {
 	const [disciplineSearchQuery, setDisciplineSearchQuery] = useState("");
 	const [topicSearchQuery, setTopicSearchQuery] = useState("");
 
-	const loadSubjects = useCallback(async (syllabusCode: string) => {
-		setSubjectsByCode((current) => ({
-			...current,
-			[syllabusCode]: {
-				...current[syllabusCode],
-				loading: true,
-				error: undefined,
-			},
-		}));
+	const syllabusQuery = useQuery({
+		queryKey: queryKeys.syllabus.all(),
+		queryFn: getSyllabus,
+		staleTime: 30 * 60 * 1000,
+	});
 
-		try {
-			const data = await getSubjects(syllabusCode);
-			setSubjectsByCode((current) => ({
-				...current,
-				[syllabusCode]: { data, loading: false },
-			}));
-		} catch {
-			setSubjectsByCode((current) => ({
-				...current,
-				[syllabusCode]: {
-					...current[syllabusCode],
-					loading: false,
-					error: "Could not load subjects for this discipline.",
-				},
-			}));
-		}
-	}, []);
+	const syllabi = useMemo(
+		() => sortSyllabi(syllabusQuery.data ?? []),
+		[syllabusQuery.data],
+	);
 
-	const loadSyllabus = useCallback(async () => {
-		setSyllabusStatus("loading");
-		setSubjectsByCode({});
+	const subjectQueries = useQueries({
+		queries: syllabi.map((syllabus) => ({
+			queryKey: queryKeys.syllabus.subjects(syllabus.syllabus_code),
+			queryFn: () => getSubjects(syllabus.syllabus_code),
+			staleTime: 30 * 60 * 1000,
+			enabled: syllabi.length > 0,
+		})),
+	});
 
-		try {
-			const data = sortSyllabi(await getSyllabus());
-			const storedCode = useSelectionStore.getState().selectedSyllabusCode;
-			setSyllabi(data);
-			setSyllabusStatus("ready");
-			const nextCode =
-				(storedCode &&
-				data.some((syllabus) => syllabus.syllabus_code === storedCode)
-					? storedCode
-					: data.find((s) => s.syllabus_code === DEFAULT_SYLLABUS_CODE)
-							?.syllabus_code) ??
-				data[0]?.syllabus_code ??
-				"";
-			setActiveSyllabusCode(nextCode);
-			setSelectedSyllabusCode(nextCode);
-
-			for (const syllabus of data) {
-				void loadSubjects(syllabus.syllabus_code);
-			}
-		} catch {
-			setSyllabi([]);
-			setSyllabusStatus("error");
-		}
-	}, [loadSubjects, setSelectedSyllabusCode]);
+	const subjectsByCode = useMemo<Record<string, SubjectsEntry>>(() => {
+		const map: Record<string, SubjectsEntry> = {};
+		syllabi.forEach((syllabus, index) => {
+			const query = subjectQueries[index];
+			map[syllabus.syllabus_code] = {
+				data: query?.data as Subject[] | undefined,
+				loading: query?.isPending ?? false,
+				error:
+					query?.isError && !query?.data
+						? "Could not load subjects for this discipline."
+						: undefined,
+				refetch: query?.refetch,
+			};
+		});
+		return map;
+	}, [syllabi, subjectQueries]);
 
 	useEffect(() => {
-		void loadSyllabus();
-	}, [loadSyllabus]);
+		if (syllabi.length === 0) return;
+		const storedCode = useSelectionStore.getState().selectedSyllabusCode;
+		const nextCode =
+			(storedCode && syllabi.some((s) => s.syllabus_code === storedCode)
+				? storedCode
+				: syllabi.find((s) => s.syllabus_code === DEFAULT_SYLLABUS_CODE)
+						?.syllabus_code) ??
+			syllabi[0]?.syllabus_code ??
+			"";
+		setActiveSyllabusCode((current) => {
+			if (current && syllabi.some((s) => s.syllabus_code === current)) {
+				return current;
+			}
+			return nextCode;
+		});
+		if (!storedCode || !syllabi.some((s) => s.syllabus_code === storedCode)) {
+			setSelectedSyllabusCode(nextCode);
+		}
+	}, [syllabi, setSelectedSyllabusCode]);
 
 	const filteredSyllabi = useMemo(() => {
 		const q = disciplineSearchQuery.trim().toLowerCase();
@@ -202,9 +195,16 @@ export default function Home() {
 			.filter((subject) => subject.topics.length > 0);
 	}, [activeEntry, topicSearchQuery]);
 
+	const syllabusStatus = syllabusQuery.isPending
+		? "loading"
+		: syllabusQuery.isError && !syllabusQuery.data
+			? "error"
+			: "ready";
+
 	const isSubjectsLoading =
 		syllabusStatus === "loading" ||
-		(Boolean(activeCode) && (!activeEntry || activeEntry.loading));
+		(Boolean(activeCode) &&
+			(!activeEntry || (activeEntry.loading && !activeEntry.data)));
 
 	return (
 		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
@@ -277,7 +277,7 @@ export default function Home() {
 							</p>
 							<button
 								type="button"
-								onClick={() => void loadSyllabus()}
+								onClick={() => void syllabusQuery.refetch()}
 								className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low"
 							>
 								Try again
@@ -427,7 +427,7 @@ export default function Home() {
 							</p>
 							<button
 								type="button"
-								onClick={() => activeCode && void loadSubjects(activeCode)}
+								onClick={() => void activeEntry.refetch?.()}
 								className="inline-flex items-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-colors hover:bg-light-surface-container-low"
 							>
 								Try again

@@ -1,10 +1,7 @@
 import {
 	ArrowRight,
-	ChevronDown,
-	ChevronUp,
 	Envelope,
 	Headphones,
-	Magnifier,
 	MapPin,
 	PencilToLine,
 	Xmark,
@@ -16,39 +13,10 @@ import esewaQr from "../../assets/pages/support/esewa-qr.png";
 import supportCorgi from "../../assets/pages/support/support-corgi.png";
 import VolunteerActivismIcon from "../../components/icons/VolunteerActivismIcon";
 
-const faqs = [
-	{
-		q: "Is Er. License Prep really free, and how is it hosted?",
-		a: "Yes! Every subject, subtopic, and KaTeX explanation is 100% free. The frontend is hosted on Vercel's free tier and backend services run on Render's free tier, with optional donations via eSewa or Fonepay helping cover domain and maintenance costs.",
-	},
-	{
-		q: "How are the practice questions aligned with the NEC License Exam syllabus?",
-		a: "Every subject and topic on Er. License Prep maps directly to the Nepal Engineering Council (NEC) bachelor's licensing examination syllabus across Electronics, Computer, Civil, and Electrical Engineering.",
-	},
-	{
-		q: "Where can I view the official NEC Council syllabus PDF?",
-		a: "Open the Syllabus page from the top navigation bar (or click View Full Syllabus on Home), select your engineering discipline, and use the Open Official PDF button or direct nec.gov.np syllabus link.",
-	},
-	{
-		q: "How does Topic & Subtopic Practice work?",
-		a: "Inside Practice, you can expand any topic in the left sidebar to pick a specific subtopic, answer its MCQs with instant KaTeX explanations and collapsible study notes, and view a subtopic summary when you finish.",
-	},
-	{
-		q: "How do I report an incorrect answer or formula typo?",
-		a: "Use the Contact Us page or email bibekchand843@gmail.com with the subject code (for example, EX-652) and question text. Corrections are reviewed and updated within 24 hours.",
-	},
-	{
-		q: "Are my practice scores saved across sessions?",
-		a: "Scores and progress are tracked live during your active study session for each subtopic so you can reset a subtopic anytime and retry missed questions.",
-	},
-];
-
 const metaTextClass = "font-mono text-mono-sm";
 const iconClass = "h-5 w-5 shrink-0";
 
 export default function Support() {
-	const [query, setQuery] = useState("");
-	const [openFaqIndex, setOpenFaqIndex] = useState(0);
 	const [previewQr, setPreviewQr] = useState<"esewa" | "banking" | null>(null);
 
 	useEffect(() => {
@@ -65,16 +33,6 @@ export default function Support() {
 		};
 	}, [previewQr]);
 
-	const normalizedQuery = query.trim().toLowerCase();
-	const visibleFaqs = faqs
-		.map((faq, idx) => ({ ...faq, idx }))
-		.filter(
-			(faq) =>
-				!normalizedQuery ||
-				faq.q.toLowerCase().includes(normalizedQuery) ||
-				faq.a.toLowerCase().includes(normalizedQuery),
-		);
-
 	return (
 		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
 			<section className="flex flex-col gap-gutter-xl md:flex-row md:items-center md:justify-between">
@@ -88,7 +46,7 @@ export default function Support() {
 					<p className="text-pretty font-body text-body-lg text-light-on-surface-variant">
 						Everything here is 100% free and hosted on Vercel &amp; Render free
 						tiers. Donate via eSewa or Mobile Banking to support server costs,
-						or browse our FAQs below.
+						or reach out if you have any questions.
 					</p>
 				</div>
 				<div className="flex shrink-0 justify-center md:justify-end">
@@ -288,82 +246,6 @@ export default function Support() {
 						</div>
 					</div>
 				</article>
-			</section>
-
-			<section
-				aria-labelledby="faq-heading"
-				className="flex flex-col gap-gutter-md"
-			>
-				<div className="flex flex-wrap items-center justify-between gap-gutter-md">
-					<h2
-						id="faq-heading"
-						className="font-headline text-headline-md text-light-on-surface"
-					>
-						Frequently Asked Questions
-					</h2>
-					<div className="relative w-full sm:w-72">
-						<Magnifier
-							className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-light-on-surface-variant"
-							aria-hidden="true"
-						/>
-						<input
-							id="faq-search"
-							type="search"
-							placeholder="Search support topics..."
-							aria-label="Search support topics"
-							value={query}
-							onChange={(event) => setQuery(event.target.value)}
-							className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest py-gutter-xs pr-gutter-sm pl-8 font-body text-body-sm text-light-on-surface shadow-cartoon-sm placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary"
-						/>
-					</div>
-				</div>
-
-				<div className="flex flex-col gap-gutter-sm">
-					{visibleFaqs.length === 0 ? (
-						<div className="rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center">
-							<p className="font-body text-body-md text-light-on-surface-variant">
-								No support topics match &quot;{query}&quot;.
-							</p>
-						</div>
-					) : (
-						visibleFaqs.map((faq) => {
-							const isOpen = faq.idx === openFaqIndex;
-							return (
-								<div
-									key={faq.idx}
-									className="overflow-hidden rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm"
-								>
-									<button
-										type="button"
-										aria-expanded={isOpen}
-										onClick={() => setOpenFaqIndex(isOpen ? -1 : faq.idx)}
-										className="flex w-full items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md text-left transition-colors duration-[120ms] hover:bg-light-surface-container-low"
-									>
-										<span className="font-headline text-label-lg text-light-on-surface">
-											{faq.q}
-										</span>
-										{isOpen ? (
-											<ChevronUp
-												className="h-5 w-5 shrink-0 text-light-on-surface-variant"
-												aria-hidden="true"
-											/>
-										) : (
-											<ChevronDown
-												className="h-5 w-5 shrink-0 text-light-on-surface-variant"
-												aria-hidden="true"
-											/>
-										)}
-									</button>
-									{isOpen ? (
-										<div className="border-t border-light-outline-variant px-gutter-lg pt-gutter-xs pb-gutter-md font-body text-body-md text-light-on-surface-variant">
-											<span className="text-pretty">{faq.a}</span>
-										</div>
-									) : null}
-								</div>
-							);
-						})
-					)}
-				</div>
 			</section>
 
 			{previewQr ? (
