@@ -78,7 +78,7 @@ export default function Support() {
 					</div>
 					<span className="inline-flex items-center gap-gutter-xs self-start rounded-full border border-success bg-success-container px-gutter-sm py-gutter-xs font-label text-label-sm text-on-success-container sm:self-auto">
 						<VolunteerActivismIcon className="h-4 w-4" />
-						<span>100% Free &amp; Community Supported</span>
+						<span>100% Free</span>
 					</span>
 				</div>
 
