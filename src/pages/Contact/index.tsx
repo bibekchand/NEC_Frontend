@@ -101,9 +101,10 @@ export default function Contact() {
 	};
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
 			<section className="relative flex max-w-2xl flex-col gap-gutter-sm">
 				<Tidbits className="right-0 -top-3 hidden h-14 w-20 sm:block" />
+				<Tidbits className="-left-20 -top-3 hidden h-14 w-20 -scale-x-100 xl:block" />
 				<span className="inline-flex items-center self-start gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container shadow-cartoon-sm">
 					Contact Us
 				</span>
@@ -117,13 +118,13 @@ export default function Contact() {
 			</section>
 
 			<Reveal>
-				<section className="grid grid-cols-1 items-stretch gap-gutter-xl md:grid-cols-12">
-					<div className="flex flex-col gap-gutter-lg md:col-span-7">
+				<section className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-12">
+					<div className="flex flex-col gap-gutter-md md:col-span-7">
 						<form
 							onSubmit={handleSubmit}
-							className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon"
+							className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon"
 						>
-							<div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<div>
 									<label htmlFor="contact-name" className={labelClass}>
 										Your Name
@@ -218,7 +219,7 @@ export default function Contact() {
 
 						<section
 							aria-labelledby="connect-heading"
-							className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon"
+							className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon"
 						>
 							<div className="flex flex-col gap-gutter-xs">
 								<span className="inline-flex items-center self-start rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
@@ -243,7 +244,7 @@ export default function Contact() {
 										href={link.href}
 										target={link.external ? "_blank" : undefined}
 										rel={link.external ? "noopener noreferrer" : undefined}
-										className="group flex items-center justify-between gap-gutter-sm rounded-lg border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-sm shadow-cartoon-sm transition-all duration-150 ease-out hover:bg-light-surface-container-low active:scale-[0.995]"
+										className="group flex items-center justify-between gap-gutter-sm rounded-lg border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-1.5 shadow-cartoon-sm transition-all duration-150 ease-out hover:bg-light-surface-container-low active:scale-[0.995]"
 									>
 										<div className="flex min-w-0 items-center gap-gutter-sm">
 											<link.Icon
@@ -276,7 +277,7 @@ export default function Contact() {
 							alt="Happy mascot puppy celebrating with a pencil"
 							className="aspect-[4/3] w-full select-none border-b-2 border-light-on-surface bg-light-surface-container-low object-cover"
 						/>
-						<div className="flex flex-1 flex-col justify-between gap-gutter-md p-gutter-xl">
+						<div className="flex flex-1 flex-col justify-between gap-gutter-sm p-gutter-lg">
 							<div className="flex flex-col gap-gutter-sm">
 								<h2 className="font-headline text-title-md text-light-on-surface">
 									Direct Support
@@ -286,7 +287,7 @@ export default function Contact() {
 									within 24 hours.
 								</p>
 							</div>
-							<div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md">
+							<div className="flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
 								<a
 									href="mailto:bibekchand843@gmail.com"
 									className="flex items-center gap-gutter-sm"

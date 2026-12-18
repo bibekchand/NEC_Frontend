@@ -9,7 +9,14 @@ import {
 } from "@gravity-ui/icons";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { useSearchParams } from "react-router";
 import summaryMascot from "../../assets/pages/practice/topic-practice-corgi.png";
 import MathText from "../../components/MathText";
@@ -66,9 +73,9 @@ type AnswerState = {
 
 function PracticeSkeleton() {
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
-			<div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-				<div className="flex flex-col gap-gutter-lg lg:col-span-6">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-md px-page-margin py-gutter-lg">
+			<div className="grid grid-cols-1 items-start gap-gutter-md lg:grid-cols-12">
+				<div className="flex flex-col gap-gutter-md lg:col-span-6">
 					<div className="flex flex-col gap-gutter-sm">
 						<Skeleton className="h-6 w-40 rounded-full bg-light-surface-container" />
 						<Skeleton className="h-8 w-56 rounded-md bg-light-surface-container" />
@@ -86,7 +93,7 @@ function PracticeSkeleton() {
 
 function PracticeError({ onRetry }: { onRetry: () => void }) {
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-gutter-md px-page-margin py-gutter-xl text-center">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-gutter-md px-page-margin py-gutter-lg text-center">
 			<p className="font-headline text-title-md text-light-on-surface">
 				Could not load practice questions.
 			</p>
@@ -96,7 +103,7 @@ function PracticeError({ onRetry }: { onRetry: () => void }) {
 			<button
 				type="button"
 				onClick={onRetry}
-				className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
+				className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
 			>
 				Try again
 			</button>
@@ -131,6 +138,7 @@ function PracticeContent({
 	const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
 	const [isShowingSummary, setIsShowingSummary] = useState(false);
 	const [showNote, setShowNote] = useState(false);
+	const [pendingOption, setPendingOption] = useState<OptionKey | null>(null);
 	const [questionDirection, setQuestionDirection] = useState<1 | -1>(1);
 	const didInitTopicRef = useRef(false);
 	const navLockRef = useRef(false);
@@ -147,13 +155,13 @@ function PracticeContent({
 		}, navigationLockMs);
 	};
 
-	const resetQuestionNavigationLock = () => {
+	const resetQuestionNavigationLock = useCallback(() => {
 		navLockRef.current = false;
 		if (navLockTimeoutRef.current !== null) {
 			window.clearTimeout(navLockTimeoutRef.current);
 			navLockTimeoutRef.current = null;
 		}
-	};
+	}, []);
 
 	useEffect(() => {
 		return () => {
@@ -320,23 +328,29 @@ function PracticeContent({
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
 		setShowNote(false);
+		setPendingOption(null);
 		setQuestionDirection(1);
 		resetQuestionNavigationLock();
 	};
 
 	const changeSubject = (subjectCode: string) => {
+		setPendingOption(null);
 		setActiveSubjectCode(subjectCode);
 	};
 
-	const selectOption = (letter: OptionKey) => {
-		if (!currentQuestion) return;
-		const key = `${answerKeyPrefix}:${safeQuestionIndex}`;
-		setAnswers((current) => ({
-			...current,
-			[key]: { selected: letter, correct: letter === currentQuestion.answer },
-		}));
-		setShowNote(false);
-	};
+	const selectOption = useCallback(
+		(letter: OptionKey) => {
+			if (!currentQuestion) return;
+			const key = `${answerKeyPrefix}:${safeQuestionIndex}`;
+			setAnswers((current) => ({
+				...current,
+				[key]: { selected: letter, correct: letter === currentQuestion.answer },
+			}));
+			setPendingOption(null);
+			setShowNote(false);
+		},
+		[answerKeyPrefix, currentQuestion, safeQuestionIndex],
+	);
 
 	const resetSubtopic = () => {
 		const prefix = `${answerKeyPrefix}:`;
@@ -353,6 +367,7 @@ function PracticeContent({
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
 		setShowNote(false);
+		setPendingOption(null);
 		setQuestionDirection(1);
 		resetQuestionNavigationLock();
 	};
@@ -363,6 +378,7 @@ function PracticeContent({
 		setQuestionDirection(index > safeQuestionIndex ? 1 : -1);
 		setQuestionIndex(index);
 		setShowNote(false);
+		setPendingOption(null);
 	};
 
 	const goToPreviousQuestion = () => {
@@ -373,10 +389,13 @@ function PracticeContent({
 			setQuestionIndex(safeQuestionIndex - 1);
 			setIsShowingSummary(false);
 			setShowNote(false);
+			setPendingOption(null);
 		}
 	};
 
-	const goToNextSubtopic = () => {
+	const currentTopicCode = activeTopic?.topic_code;
+	const currentSubtopicCode = activeSubtopic?.subtopic_code;
+	const goToNextSubtopic = useCallback(() => {
 		const flattened = topics.flatMap((topic) =>
 			topic.subtopics.map((subtopic) => ({
 				topicCode: topic.topic_code,
@@ -387,8 +406,8 @@ function PracticeContent({
 
 		const currentFlatIndex = flattened.findIndex(
 			(item) =>
-				item.topicCode === activeTopic?.topic_code &&
-				item.subtopicCode === activeSubtopic?.subtopic_code,
+				item.topicCode === currentTopicCode &&
+				item.subtopicCode === currentSubtopicCode,
 		);
 		const nextSubtopic = flattened[(currentFlatIndex + 1) % flattened.length];
 		if (!nextSubtopic) return;
@@ -399,14 +418,21 @@ function PracticeContent({
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
 		setShowNote(false);
+		setPendingOption(null);
 		setQuestionDirection(1);
 		resetQuestionNavigationLock();
-	};
+	}, [
+		currentSubtopicCode,
+		currentTopicCode,
+		resetQuestionNavigationLock,
+		topics,
+	]);
 
 	const goToNextQuestion = () => {
 		if (navLockRef.current) return;
 		lockQuestionNavigation();
 		setQuestionDirection(1);
+		setPendingOption(null);
 		if (safeQuestionIndex < questions.length - 1) {
 			setQuestionIndex(safeQuestionIndex + 1);
 			setShowNote(false);
@@ -450,16 +476,82 @@ function PracticeContent({
 		questions.length > 0
 			? Math.round((subtopicCorrectCount / questions.length) * 100)
 			: 0;
-	const options = currentQuestion ? optionEntries(currentQuestion) : [];
+	const options = useMemo(
+		() => (currentQuestion ? optionEntries(currentQuestion) : []),
+		[currentQuestion],
+	);
+
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (
+				event.defaultPrevented ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.altKey
+			) {
+				return;
+			}
+
+			const target = event.target;
+			if (
+				target instanceof HTMLElement &&
+				(target.isContentEditable ||
+					target.closest("input, textarea, select, [contenteditable='true']"))
+			) {
+				return;
+			}
+
+			if (event.key === "ArrowRight") {
+				if (topics.length > 0) {
+					event.preventDefault();
+					goToNextSubtopic();
+				}
+				return;
+			}
+
+			if (isShowingSummary || !currentQuestion || isAnswered) return;
+
+			const letter = event.key.toUpperCase();
+			if (
+				letter === "A" ||
+				letter === "B" ||
+				letter === "C" ||
+				letter === "D"
+			) {
+				if (!options.some((option) => option.letter === letter)) return;
+				event.preventDefault();
+				if (!event.repeat) setPendingOption(letter);
+				return;
+			}
+
+			if (event.key === "Enter" && pendingOption) {
+				event.preventDefault();
+				selectOption(pendingOption);
+			}
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [
+		currentQuestion,
+		goToNextSubtopic,
+		isAnswered,
+		isShowingSummary,
+		options,
+		pendingOption,
+		selectOption,
+		topics,
+	]);
 
 	const topicsLoading = topicsQuery.isPending && !topicsQuery.data;
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
-			<section className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-				<div className="flex flex-col gap-gutter-lg lg:col-span-6">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-md px-page-margin py-gutter-lg">
+			<section className="grid grid-cols-1 items-start gap-gutter-md lg:grid-cols-12">
+				<div className="flex flex-col gap-gutter-md lg:col-span-6">
 					<section className="relative flex flex-col gap-gutter-sm">
 						<Tidbits className="right-4 top-0 hidden h-12 w-20 md:block" />
+						<Tidbits className="-left-20 top-0 hidden h-12 w-20 -scale-x-100 xl:block" />
 						<p className="text-pretty font-label text-label-sm text-light-on-surface-variant">
 							{activeSyllabus?.syllabus_name ?? "Engineering License Prep"}
 						</p>
@@ -511,7 +603,7 @@ function PracticeContent({
 							className={`flex flex-col gap-gutter-sm transition-all duration-200 ease-out sm:flex-row sm:items-center sm:justify-between ${
 								isAnswered
 									? "px-gutter-md py-gutter-sm"
-									: "px-gutter-lg py-gutter-md"
+									: "px-gutter-md py-gutter-sm"
 							}`}
 						>
 							<div className="flex min-w-0 flex-col gap-0.5">
@@ -581,7 +673,7 @@ function PracticeContent({
 									className={`flex flex-col rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon transition-all duration-200 ease-out ${
 										isAnswered
 											? "gap-gutter-sm p-gutter-md"
-											: "gap-gutter-md p-gutter-lg"
+											: "gap-gutter-md p-gutter-md"
 									}`}
 								>
 									<div
@@ -678,7 +770,7 @@ function PracticeContent({
 													initial="enter"
 													animate="center"
 													exit="exit"
-													className="flex flex-col items-start gap-gutter-sm rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg"
+													className="flex flex-col items-start gap-gutter-sm rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-md"
 												>
 													<p className="font-body text-body-md text-light-on-surface">
 														Could not load questions for this subtopic.
@@ -722,15 +814,21 @@ function PracticeContent({
 																option.letter === currentQuestion.answer;
 															const isSelectedOption =
 																currentAnswer?.selected === option.letter;
+															const isPendingOption =
+																pendingOption === option.letter && !isAnswered;
 															const rowClass = !isAnswered
-																? "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:border-light-primary hover:bg-light-surface-container-low"
+																? isPendingOption
+																	? "border-light-primary bg-light-surface-variant shadow-cartoon-primary"
+																	: "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:border-light-primary hover:bg-light-surface-container-low"
 																: isCorrectOption
 																	? "border-success bg-success-container"
 																	: isSelectedOption
 																		? "border-light-error bg-light-error-container"
 																		: "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
 															const badgeClass = !isAnswered
-																? "border-light-outline-variant bg-light-surface-container text-light-on-surface"
+																? isPendingOption
+																	? "border-light-primary bg-light-primary text-light-on-primary"
+																	: "border-light-outline-variant bg-light-surface-container text-light-on-surface"
 																: isCorrectOption
 																	? "border-on-success-container bg-success text-on-success"
 																	: isSelectedOption
@@ -741,7 +839,10 @@ function PracticeContent({
 																<m.button
 																	key={option.letter}
 																	type="button"
-																	aria-pressed={isSelectedOption}
+																	aria-pressed={
+																		isSelectedOption || isPendingOption
+																	}
+																	aria-keyshortcuts={option.letter}
 																	onClick={() => selectOption(option.letter)}
 																	whileTap={{ scale: 0.995 }}
 																	transition={transitions.micro}
@@ -799,6 +900,31 @@ function PracticeContent({
 															);
 														})}
 													</fieldset>
+
+													{!isAnswered ? (
+														<p
+															className="flex flex-wrap items-center gap-x-2 gap-y-1 font-label text-label-sm text-light-on-surface-variant"
+															aria-live="polite"
+														>
+															{pendingOption ? (
+																<span className="font-medium text-light-primary-container">
+																	Option {pendingOption} selected — press Enter
+																	to confirm.
+																</span>
+															) : (
+																<span>
+																	Press A–D to select an answer, then Enter to
+																	confirm.
+																</span>
+															)}
+															<span className="inline-flex items-center gap-1">
+																<kbd className="rounded border border-light-outline-variant bg-light-surface-container px-1.5 font-mono text-mono-sm text-light-on-surface">
+																	→
+																</kbd>
+																next subtopic
+															</span>
+														</p>
+													) : null}
 												</m.div>
 											) : (
 												<m.div

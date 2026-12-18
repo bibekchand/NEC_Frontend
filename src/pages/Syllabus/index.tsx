@@ -1,5 +1,5 @@
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { ArrowLeft, ArrowRight, Magnifier } from "@gravity-ui/icons";
+import { ArrowRight, Magnifier } from "@gravity-ui/icons";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m } from "motion/react";
 import { type ReactNode, useMemo, useState } from "react";
@@ -62,13 +62,13 @@ function PdfIcon({ className }: { className?: string }) {
 
 function SyllabusSkeleton() {
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
 			<div className="flex flex-col gap-gutter-sm">
 				<Skeleton className="h-4 w-28 rounded-full bg-light-surface-container" />
 				<Skeleton className="h-10 w-2/3 rounded-full bg-light-surface-container" />
 				<Skeleton className="h-4 w-full max-w-2xl rounded-full bg-light-surface-container" />
 			</div>
-			<div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 lg:grid-cols-4">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{["a", "b", "c", "d"].map((key) => (
 					<Skeleton
 						key={key}
@@ -83,8 +83,8 @@ function SyllabusSkeleton() {
 
 function SyllabusError({ onRetry }: { onRetry: () => void }) {
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
-			<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center shadow-cartoon">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+			<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg text-center shadow-cartoon">
 				<p className="font-body text-body-md text-light-on-surface-variant">
 					Could not load the syllabus. Check that the backend is running and try
 					again.
@@ -182,18 +182,12 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 	const visibleSubjectCount = filteredSubjects.length;
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
 			<section className="relative flex flex-col gap-gutter-sm">
 				<Tidbits className="right-6 -top-4 hidden h-14 w-20 md:block" />
-				<Link
-					to="/"
-					className="inline-flex items-center gap-gutter-xs self-start font-label text-label-md text-light-primary-container transition-colors duration-[120ms] hover:text-light-primary"
-				>
-					<ArrowLeft className="h-4 w-4" aria-hidden="true" />
-					<span>Back to Home</span>
-				</Link>
+				<Tidbits className="-left-20 -top-4 hidden h-14 w-20 -scale-x-100 xl:block" />
 
-				<div className="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+				<div className="flex flex-col gap-gutter-sm md:flex-row md:items-end md:justify-between">
 					<div className="flex max-w-2xl flex-col gap-gutter-xs">
 						<h1 className="text-balance font-display text-display-lg-mobile text-light-on-surface md:text-display-lg">
 							Full NEC Syllabus
@@ -225,7 +219,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 
 			<section
 				aria-labelledby="discipline-select-heading"
-				className="flex flex-col gap-gutter-md"
+				className="flex flex-col gap-3"
 			>
 				<h2
 					id="discipline-select-heading"
@@ -235,7 +229,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 				</h2>
 				<div
 					ref={disciplineGridRef}
-					className="grid grid-cols-1 items-stretch gap-gutter-md sm:grid-cols-2 lg:grid-cols-4"
+					className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4"
 				>
 					{data.syllabi.map((syllabus) => {
 						const isSelected = syllabus.syllabus_code === activeCode;
@@ -260,8 +254,8 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 								}}
 								className={
 									isSelected
-										? "flex h-full flex-col justify-between gap-gutter-md rounded-xl border-2 border-light-primary bg-light-surface-container-lowest p-gutter-lg text-left shadow-cartoon-primary transition-all duration-200 ease-out hover:-translate-y-[1px] active:translate-y-[1px] active:scale-[0.995]"
-										: "flex h-full flex-col justify-between gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg text-left shadow-cartoon transition-all duration-200 ease-out hover:-translate-y-[2px] hover:bg-light-surface-container-low hover:shadow-cartoon-sm active:translate-y-[1px] active:scale-[0.995]"
+										? "flex h-full cursor-pointer flex-col justify-between gap-gutter-sm rounded-xl border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md text-left shadow-cartoon-primary transition-all duration-200 ease-out hover:-translate-y-[1px] active:translate-y-[1px] active:scale-[0.995]"
+										: "flex h-full cursor-pointer flex-col justify-between gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md text-left shadow-cartoon transition-all duration-200 ease-out hover:-translate-y-[2px] hover:bg-light-surface-container-low hover:shadow-cartoon-sm active:translate-y-[1px] active:scale-[0.995]"
 								}
 							>
 								<div className="flex w-full items-center justify-between gap-gutter-sm">
@@ -294,31 +288,25 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 			</section>
 
 			<Reveal>
-				<section className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon sm:flex-row sm:items-center sm:justify-between">
-					<div className="flex min-w-0 items-start gap-gutter-md">
-						<span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-light-on-surface bg-light-surface-variant text-light-primary">
-							{activeVisual ? (
-								<activeVisual.Icon className="h-5 w-5" aria-hidden="true" />
-							) : null}
-						</span>
-						<div className="flex min-w-0 flex-col gap-gutter-xs">
-							<div className="flex flex-wrap items-center gap-gutter-sm">
-								<span className="rounded-md bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-mono-sm text-light-primary-container">
-									{activeSyllabus?.syllabus_code ?? "—"}
-								</span>
-								<h3 className="font-headline text-title-md text-light-on-surface">
-									{activeSyllabus?.syllabus_name ?? "Syllabus"}
-								</h3>
-							</div>
-							<p className="font-body text-body-sm tabular-nums text-light-on-surface-variant">
-								{activeSubjects.length} core subjects · {totalTopics} syllabus
-								topics · {totalSubtopics} subtopics
-							</p>
-							{activeSyllabus &&
-							data.pdfLinksByCode[activeSyllabus.syllabus_code] ? (
-								<div className="flex flex-wrap items-center gap-gutter-xs pt-0.5"></div>
-							) : null}
+				<section className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon sm:flex-row sm:items-center sm:justify-between">
+					<div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-gutter-sm gap-y-gutter-xs">
+						<div className="row-span-2 flex flex-col items-center justify-center gap-gutter-xs">
+							<span className="rounded-md bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-mono-sm text-light-primary-container">
+								{activeSyllabus?.syllabus_code ?? "—"}
+							</span>
+							<span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-light-on-surface bg-light-surface-variant text-light-primary">
+								{activeVisual ? (
+									<activeVisual.Icon className="h-5 w-5" aria-hidden="true" />
+								) : null}
+							</span>
 						</div>
+						<h3 className="font-headline text-title-md text-light-on-surface">
+							{activeSyllabus?.syllabus_name ?? "Syllabus"}
+						</h3>
+						<p className="font-body text-body-sm tabular-nums text-light-on-surface-variant">
+							{activeSubjects.length} core subjects · {totalTopics} syllabus
+							topics · {totalSubtopics} subtopics
+						</p>
 					</div>
 
 					<div className="flex shrink-0 flex-wrap items-center gap-gutter-sm">
@@ -328,7 +316,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 								href={data.pdfLinksByCode[activeSyllabus.syllabus_code] ?? "#"}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-surface shadow-cartoon transition-all duration-150 ease-out hover:-translate-y-[1px] hover:bg-light-surface-container-low active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
+								className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-surface shadow-cartoon transition-all duration-150 ease-out hover:-translate-y-[1px] hover:bg-light-surface-container-low active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
 							>
 								<PdfIcon className="h-5 w-5 text-light-primary-container" />
 								<span>Open Official PDF</span>
@@ -336,7 +324,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 						) : null}
 						<Link
 							to={`/practice?discipline=${encodeURIComponent(activeSyllabus?.syllabus_code ?? "")}`}
-							className="group inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:-translate-y-[1px] hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
+							className="group inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:-translate-y-[1px] hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
 						>
 							<span>Practice Stream</span>
 							<ArrowRight
@@ -351,7 +339,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 			<Reveal>
 				<section
 					aria-labelledby="curriculum-heading"
-					className="flex flex-col gap-gutter-lg"
+					className="flex flex-col gap-gutter-md"
 				>
 					<div className="flex flex-wrap items-center justify-between gap-gutter-md">
 						<h2
@@ -365,9 +353,9 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 						</span>
 					</div>
 
-					<div ref={subjectListRef} className="flex flex-col gap-gutter-lg">
+					<div ref={subjectListRef} className="flex flex-col gap-gutter-md">
 						{visibleSubjectCount === 0 ? (
-							<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center shadow-cartoon">
+							<div className="flex flex-col items-center gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg text-center shadow-cartoon">
 								<p className="font-body text-body-md text-light-on-surface-variant">
 									{queryText.trim()
 										? `No subjects or topics match "${queryText}" in ${activeSyllabus?.syllabus_name ?? "this syllabus"}.`
@@ -393,7 +381,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 								return (
 									<article
 										key={`${activeSyllabus?.syllabus_code}-${subject.subject_code}`}
-										className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5"
+										className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5"
 									>
 										<header className="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm sm:flex-row sm:items-center sm:justify-between">
 											<div className="flex flex-wrap items-center gap-gutter-sm">
@@ -414,7 +402,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 											{subject.topics.map((topic) => (
 												<div
 													key={topic.topic_code}
-													className="flex flex-col gap-gutter-md py-gutter-md first:pt-gutter-xs last:pb-0 md:flex-row md:items-center md:justify-between"
+													className="flex flex-col gap-gutter-sm py-gutter-sm first:pt-gutter-xs last:pb-0 md:flex-row md:items-center md:justify-between"
 												>
 													<div className="flex min-w-0 flex-col gap-gutter-xs">
 														<div className="flex flex-wrap items-center gap-gutter-sm">
@@ -434,7 +422,7 @@ function SyllabusContent({ data }: { data: SyllabusContentData }) {
 														</p>
 													</div>
 
-													<div className="flex shrink-0 items-center gap-gutter-md">
+													<div className="flex shrink-0 items-center gap-gutter-sm">
 														<span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
 															{plural(topic.subtopics.length, "subtopic")}
 														</span>

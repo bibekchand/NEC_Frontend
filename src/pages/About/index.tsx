@@ -84,9 +84,10 @@ export default function About() {
 		);
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
 			<section className="relative flex max-w-2xl flex-col gap-gutter-sm">
 				<Tidbits className="right-0 -top-3 hidden h-14 w-20 sm:block" />
+				<Tidbits className="-left-20 -top-3 hidden h-14 w-20 -scale-x-100 xl:block" />
 				<span className="inline-flex items-center self-start gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container shadow-cartoon-sm">
 					About Our Platform
 				</span>
@@ -103,7 +104,7 @@ export default function About() {
 			<Reveal>
 				<section
 					aria-labelledby="approach-heading"
-					className="grid grid-cols-1 items-center gap-gutter-xl md:grid-cols-12"
+					className="grid grid-cols-1 items-center gap-gutter-lg md:grid-cols-12"
 				>
 					<div className="md:col-span-5">
 						<img
@@ -112,7 +113,7 @@ export default function About() {
 							className="aspect-[4/3] w-full select-none rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest object-cover shadow-cartoon"
 						/>
 					</div>
-					<div className="flex flex-col gap-gutter-md md:col-span-7">
+					<div className="flex flex-col gap-gutter-sm md:col-span-7">
 						<h2
 							id="approach-heading"
 							className="font-headline text-headline-lg text-light-on-surface"
@@ -126,8 +127,8 @@ export default function About() {
 							concept at a time.
 						</p>
 
-						<div className="grid grid-cols-1 gap-gutter-md pt-gutter-xs sm:grid-cols-2">
-							<article className="flex flex-col gap-gutter-xs rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
+						<div className="grid grid-cols-1 gap-3 pt-gutter-xs sm:grid-cols-2">
+							<article className="flex flex-col gap-gutter-xs rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
 								<Hierarchy
 									className="h-5 w-5 text-light-primary"
 									aria-hidden="true"
@@ -141,7 +142,7 @@ export default function About() {
 								</p>
 							</article>
 
-							<article className="flex flex-col gap-gutter-xs rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
+							<article className="flex flex-col gap-gutter-xs rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
 								<FunctionIcon
 									className="h-5 w-5 text-accent-orange"
 									aria-hidden="true"
@@ -161,7 +162,7 @@ export default function About() {
 
 			<Reveal>
 				<section aria-labelledby="hosting-heading">
-					<article className="flex flex-col justify-between gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
+					<article className="flex flex-col justify-between gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon">
 						<div className="flex flex-col gap-gutter-sm">
 							<div className="flex items-center gap-gutter-sm">
 								<CloudCheck
@@ -294,7 +295,7 @@ export default function About() {
 
 			<Reveal>
 				<section aria-labelledby="sources-heading">
-					<article className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
+					<article className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon">
 						<div className="flex flex-col gap-gutter-xs">
 							<div className="flex items-center gap-gutter-sm">
 								<SealCheck
@@ -336,7 +337,7 @@ export default function About() {
 							))}
 						</div>
 
-						<div className="flex flex-col justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-md sm:flex-row sm:items-center">
+						<div className="flex flex-col justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm sm:flex-row sm:items-center">
 							<p className="text-pretty font-body text-body-sm text-light-on-surface-variant">
 								Some questions or answer keys may occasionally contain
 								mistakes—help us keep the question bank accurate by sharing
@@ -358,11 +359,8 @@ export default function About() {
 			</Reveal>
 
 			<Reveal>
-				<section
-					aria-labelledby="faq-heading"
-					className="flex flex-col gap-gutter-md"
-				>
-					<div className="flex flex-wrap items-center justify-between gap-gutter-md">
+				<section aria-labelledby="faq-heading" className="flex flex-col gap-3">
+					<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
 						<h2
 							id="faq-heading"
 							className="font-headline text-headline-md text-light-on-surface"
@@ -388,7 +386,7 @@ export default function About() {
 
 					<div ref={faqListRef} className="flex flex-col gap-gutter-sm">
 						{visibleFaqs.length === 0 ? (
-							<div className="rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl text-center">
+							<div className="rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg text-center">
 								<p className="font-body text-body-md text-light-on-surface-variant">
 									No questions match &quot;{query}&quot;.
 								</p>
@@ -405,7 +403,7 @@ export default function About() {
 											type="button"
 											aria-expanded={isOpen}
 											onClick={() => setOpenFaqIndex(isOpen ? -1 : faq.idx)}
-											className="flex w-full items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md text-left transition-colors duration-150 ease-out hover:bg-light-surface-container-low"
+											className="flex w-full items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm text-left transition-colors duration-150 ease-out hover:bg-light-surface-container-low"
 										>
 											<span className="font-headline text-label-lg text-light-on-surface">
 												{faq.q}
@@ -429,7 +427,7 @@ export default function About() {
 													transition={transitions.component}
 													className="overflow-hidden"
 												>
-													<div className="border-t border-light-outline-variant px-gutter-lg pt-gutter-xs pb-gutter-md font-body text-body-md text-light-on-surface-variant">
+													<div className="border-t border-light-outline-variant px-gutter-md pt-gutter-xs pb-gutter-sm font-body text-body-md text-light-on-surface-variant">
 														<span className="text-pretty">{faq.a}</span>
 													</div>
 												</m.div>

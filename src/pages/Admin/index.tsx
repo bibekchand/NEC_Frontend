@@ -86,15 +86,16 @@ export default function AdminPage() {
 				</div>
 			</header>
 
-			<main className="flex-1 w-full max-w-5xl mx-auto px-page-margin py-section flex flex-col justify-center">
+			<main className="flex-1 w-full max-w-5xl mx-auto px-page-margin py-gutter-lg flex flex-col justify-center">
 				<section className="w-full max-w-md mx-auto">
 					<m.div
 						initial={{ opacity: 0, y: 10 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={transitions.component}
-						className="relative bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-lg"
+						className="relative bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-lg flex flex-col gap-gutter-sm"
 					>
 						<Tidbits className="right-5 top-5 hidden h-12 w-16 sm:block" />
+						<Tidbits className="left-5 top-5 hidden h-12 w-16 -scale-x-100 sm:block" />
 						<div className="flex flex-col items-center text-center gap-gutter-sm">
 							<div className="w-16 h-16 rounded-xl bg-light-surface-variant border-2 border-light-on-surface shadow-cartoon-sm flex items-center justify-center p-gutter-xs">
 								<img
@@ -115,7 +116,7 @@ export default function AdminPage() {
 
 						<form
 							onSubmit={handleLoginSubmit}
-							className="flex flex-col gap-gutter-md"
+							className="flex flex-col gap-gutter-sm"
 						>
 							<div>
 								<label
@@ -188,7 +189,7 @@ export default function AdminPage() {
 							<button
 								type="submit"
 								disabled={loginLoading}
-								className="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-lg transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.99] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+								className="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-lg transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.99] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<span>{loginLoading ? "Signing In..." : "Sign In"}</span>
 								<Key width={18} height={18} aria-hidden="true" />

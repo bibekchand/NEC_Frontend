@@ -38,9 +38,10 @@ export default function Support() {
 	}, [previewQr]);
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-xl px-page-margin py-section">
-			<section className="relative flex flex-col gap-gutter-xl md:flex-row md:items-center md:justify-between">
+		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+			<section className="relative flex flex-col gap-gutter-lg md:flex-row md:items-center md:justify-between">
 				<Tidbits className="right-4 -top-5 hidden h-14 w-24 md:block" />
+				<Tidbits className="-left-20 -top-5 hidden h-14 w-24 -scale-x-100 xl:block" />
 				<div className="flex max-w-xl flex-col gap-gutter-sm">
 					<span className="inline-flex items-center self-start gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container shadow-cartoon-sm">
 						Support Us &amp; Help Center
@@ -58,7 +59,7 @@ export default function Support() {
 					<img
 						src={supportCorgi}
 						alt="Er. License Prep mascot holding a blue heart beside a coffee mug"
-						className="aspect-[4/3] w-64 select-none object-contain"
+						className="aspect-[4/3] w-60 select-none object-contain"
 					/>
 				</div>
 			</section>
@@ -67,7 +68,7 @@ export default function Support() {
 				<section
 					id="support-us"
 					aria-labelledby="support-us-heading"
-					className="flex flex-col gap-gutter-md"
+					className="flex flex-col gap-3"
 				>
 					<div className="flex flex-col gap-gutter-sm sm:flex-row sm:items-end sm:justify-between">
 						<div className="flex flex-col gap-gutter-xs">
@@ -88,8 +89,8 @@ export default function Support() {
 						</span>
 					</div>
 
-					<div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2">
-						<article className="flex flex-col items-center gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5 sm:flex-row">
+					<div className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-2">
+						<article className="flex flex-col items-center gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5 sm:flex-row">
 							<button
 								type="button"
 								onClick={() => setPreviewQr("esewa")}
@@ -132,7 +133,7 @@ export default function Support() {
 							</div>
 						</article>
 
-						<article className="flex flex-col items-center gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5 sm:flex-row">
+						<article className="flex flex-col items-center gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5 sm:flex-row">
 							<button
 								type="button"
 								onClick={() => setPreviewQr("banking")}
@@ -181,9 +182,9 @@ export default function Support() {
 			<Reveal>
 				<section
 					aria-labelledby="quick-help-heading"
-					className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2"
+					className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-2"
 				>
-					<article className="flex h-full flex-col justify-between gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
+					<article className="flex h-full flex-col justify-between gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
 						<div className="flex flex-col gap-gutter-sm">
 							<div className="flex items-center gap-gutter-sm">
 								<PencilToLine
@@ -217,7 +218,7 @@ export default function Support() {
 						</div>
 					</article>
 
-					<article className="flex h-full flex-col justify-between gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
+					<article className="flex h-full flex-col justify-between gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon transition-transform duration-200 ease-out hover:-translate-y-0.5">
 						<div className="flex flex-col gap-gutter-sm">
 							<div className="flex items-center gap-gutter-sm">
 								<Headphones
@@ -285,7 +286,7 @@ export default function Support() {
 									: "Enlarged banking QR code"
 							}
 							variants={modalPanelVariants}
-							className="relative flex w-full max-w-sm flex-col items-center gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon"
+							className="relative flex w-full max-w-sm flex-col items-center gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon"
 						>
 							<div className="flex w-full items-center justify-between gap-gutter-sm">
 								<h2 className="font-headline text-title-md text-light-on-surface">

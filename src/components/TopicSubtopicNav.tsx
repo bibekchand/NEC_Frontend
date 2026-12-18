@@ -180,7 +180,7 @@ export default function TopicSubtopicNav({
 	return (
 		<aside
 			aria-label="Topics and subtopics"
-			className="flex max-h-[calc(100dvh-12rem)] flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon"
+			className="flex max-h-[calc(100dvh-12rem)] flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon"
 		>
 			<div className="flex shrink-0 items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
 				<h2 className="min-w-0 shrink-0 font-headline text-title-md text-light-on-surface">

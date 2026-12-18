@@ -292,7 +292,7 @@ function PanelCard({
 	return (
 		<form
 			onSubmit={onSubmit}
-			className={`bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md ${className}`}
+			className={`bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-md flex flex-col gap-3 ${className}`}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
 				<h2 className="font-headline text-title-md text-light-on-surface">
@@ -703,7 +703,7 @@ export default function AdminDashboard() {
 	return (
 		<div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
 			<header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b-2 border-light-on-surface">
-				<div className="max-w-5xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+				<div className="max-w-5xl mx-auto px-page-margin h-16 flex items-center justify-between gap-3">
 					<div className="flex items-center gap-gutter-sm">
 						<img
 							src={necPrepLogo}
@@ -738,9 +738,10 @@ export default function AdminDashboard() {
 				</div>
 			</header>
 
-			<main className="flex-1 w-full max-w-4xl mx-auto px-page-margin py-section flex flex-col gap-gutter-lg">
-				<section className="relative flex flex-col gap-gutter-md">
+			<main className="flex-1 w-full max-w-4xl mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
+				<section className="relative flex flex-col gap-3">
 					<Tidbits className="right-2 top-0 hidden h-14 w-20 sm:block" />
+					<Tidbits className="-left-20 top-0 hidden h-14 w-20 -scale-x-100 xl:block" />
 					<div className="flex flex-col gap-gutter-xs">
 						<h1 className="font-display text-display-lg text-light-on-surface text-balance">
 							Admin Dashboard
@@ -797,11 +798,11 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="flex flex-col gap-gutter-md"
+							className="flex flex-col gap-3"
 						>
 							<form
 								onSubmit={handleMcqSubmit}
-								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
+								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-md flex flex-col gap-3"
 							>
 								<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
 									<label
@@ -898,7 +899,7 @@ export default function AdminDashboard() {
 
 								<StatusBanner status={mcqStatus} />
 
-								<div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+								<div className="flex flex-wrap items-center justify-between gap-3 pt-gutter-xs border-t border-light-outline-variant">
 									<span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
 										<EndpointBadge>POST</EndpointBadge>
 										<span>/mcq/bulk</span>
@@ -907,7 +908,7 @@ export default function AdminDashboard() {
 									<button
 										type="submit"
 										disabled={mcqLoading}
-										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-150 ease-out active:scale-[0.98] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
+										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-150 ease-out active:scale-[0.98] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
 									>
 										<span>{mcqLoading ? "Sending..." : "Send to Backend"}</span>
 										<CloudArrowUpIn width={18} height={18} aria-hidden="true" />
@@ -926,7 +927,7 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start"
 						>
 							<PanelCard
 								title="Add Syllabus"
@@ -975,7 +976,7 @@ export default function AdminDashboard() {
 								onSubmit={handleAddPdfLink}
 								className="md:col-span-2"
 							>
-								<div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-end">
+								<div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
 									<Field
 										id="pdf-syllabus-code"
 										label="Syllabus Code"
@@ -1008,7 +1009,7 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start"
 						>
 							<PanelCard
 								title="Add Subject"
@@ -1064,7 +1065,7 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-start"
 						>
 							<PanelCard
 								title="Add Topic"
@@ -1165,11 +1166,11 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="flex flex-col gap-gutter-lg"
+							className="flex flex-col gap-gutter-md"
 						>
 							<form
 								onSubmit={handleLookup}
-								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
+								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-md flex flex-col gap-3"
 							>
 								<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
 									<h2 className="font-headline text-title-md text-light-on-surface">
@@ -1180,7 +1181,7 @@ export default function AdminDashboard() {
 									</EndpointBadge>
 								</div>
 
-								<div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-md">
+								<div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
 									<div className="flex-1">
 										<label
 											htmlFor="lookup-syllabus-code"
@@ -1202,7 +1203,7 @@ export default function AdminDashboard() {
 									<button
 										type="submit"
 										disabled={lookupLoading}
-										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] disabled:opacity-60"
+										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] disabled:opacity-60"
 									>
 										<Magnifier width={18} height={18} aria-hidden="true" />
 										<span>
@@ -1213,7 +1214,7 @@ export default function AdminDashboard() {
 							</form>
 
 							{(lookup || lookupError) && (
-								<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+								<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-md flex flex-col gap-3">
 									<div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
 										<div>
 											<span className="font-mono text-mono-sm text-light-primary-container font-bold">
@@ -1241,7 +1242,7 @@ export default function AdminDashboard() {
 											No subjects have been added to this syllabus yet.
 										</p>
 									) : (
-										<div className="flex flex-col gap-gutter-md">
+										<div className="flex flex-col gap-3">
 											{lookup?.subjects.map((subject) => (
 												<div
 													key={subject.id}
@@ -1312,10 +1313,10 @@ export default function AdminDashboard() {
 							animate={{ opacity: 1, y: 0 }}
 							exit={{ opacity: 0, y: -4 }}
 							transition={transitions.component}
-							className="flex flex-col gap-gutter-lg"
+							className="flex flex-col gap-gutter-md"
 						>
-							<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
-								<div className="flex flex-wrap items-start justify-between gap-gutter-md">
+							<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-md flex flex-col gap-3">
+								<div className="flex flex-wrap items-start justify-between gap-3">
 									<div className="flex flex-col gap-gutter-xs">
 										<h2 className="font-headline text-title-md text-light-on-surface">
 											Contact Messages
@@ -1362,7 +1363,7 @@ export default function AdminDashboard() {
 								<StatusBanner status={messagesStatus} />
 
 								{messagesLoading && messages.length === 0 ? (
-									<div className="flex flex-col gap-gutter-md">
+									<div className="flex flex-col gap-3">
 										{["message-1", "message-2"].map((key) => (
 											<Skeleton
 												key={key}
@@ -1376,10 +1377,7 @@ export default function AdminDashboard() {
 										here.
 									</p>
 								) : (
-									<div
-										ref={messagesListRef}
-										className="flex flex-col gap-gutter-md"
-									>
+									<div ref={messagesListRef} className="flex flex-col gap-3">
 										{messages.map((message) => {
 											const busy = messageActionId === message.id;
 											return (
