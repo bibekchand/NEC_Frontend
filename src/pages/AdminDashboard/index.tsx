@@ -1,3 +1,4 @@
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 import {
 	ArrowLeft,
 	ArrowRightFromSquare,
@@ -16,6 +17,7 @@ import {
 	Magnifier,
 	TrashBin,
 } from "@gravity-ui/icons";
+import { AnimatePresence, m } from "motion/react";
 import {
 	type ComponentType,
 	type FormEvent,
@@ -28,6 +30,9 @@ import {
 import { Link, useNavigate } from "react-router";
 import api from "../../api/axios";
 import necPrepLogo from "../../assets/common/nec-prep-logo.png";
+import Skeleton from "../../components/Skeleton";
+import Tidbits from "../../components/Tidbits";
+import { autoAnimateOptions, transitions } from "../../motion/presets";
 import type { Subject } from "../../services/syllabus";
 
 type TabKey =
@@ -149,23 +154,36 @@ function StatusBanner({
 	status: Status;
 	className?: string;
 }) {
-	if (!status) return null;
-	const success = status.type === "success";
+	const success = status?.type === "success";
 	return (
-		<div
-			className={`rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm ${
-				success
-					? "border-success bg-success-container text-on-success-container"
-					: "border-light-error bg-light-error-container text-light-on-error-container"
-			} ${className}`}
-		>
-			{success ? (
-				<CircleCheck width={18} height={18} className="shrink-0" />
-			) : (
-				<CircleExclamation width={18} height={18} className="shrink-0" />
-			)}
-			<span className="font-body text-body-sm">{status.message}</span>
-		</div>
+		<AnimatePresence initial={false}>
+			{status ? (
+				<m.div
+					key={`${status.type}-${status.message}`}
+					role={success ? "status" : "alert"}
+					initial={{ opacity: 0, y: -4, height: 0 }}
+					animate={{ opacity: 1, y: 0, height: "auto" }}
+					exit={{ opacity: 0, y: -4, height: 0 }}
+					transition={transitions.component}
+					className={`overflow-hidden ${className}`}
+				>
+					<div
+						className={`rounded-md border-2 px-gutter-md py-gutter-sm flex items-center gap-gutter-sm ${
+							success
+								? "border-success bg-success-container text-on-success-container"
+								: "border-light-error bg-light-error-container text-light-on-error-container"
+						}`}
+					>
+						{success ? (
+							<CircleCheck width={18} height={18} className="shrink-0" />
+						) : (
+							<CircleExclamation width={18} height={18} className="shrink-0" />
+						)}
+						<span className="font-body text-body-sm">{status.message}</span>
+					</div>
+				</m.div>
+			) : null}
+		</AnimatePresence>
 	);
 }
 
@@ -244,7 +262,7 @@ function SubmitButton({
 	return (
 		<button
 			type="submit"
-			className={`mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface font-label text-label-md transition-colors duration-state-change ${
+			className={`mt-gutter-xs self-end inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface font-label text-label-md transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] ${
 				danger
 					? "bg-light-error text-light-on-error shadow-cartoon-sm hover:opacity-90"
 					: "bg-light-primary text-light-on-primary shadow-cartoon-primary hover:bg-light-primary-container"
@@ -312,6 +330,7 @@ export default function AdminDashboard() {
 	const [messagesStatus, setMessagesStatus] = useState<Status>(null);
 	const [messagesLoading, setMessagesLoading] = useState(false);
 	const [messageActionId, setMessageActionId] = useState<number | null>(null);
+	const [messagesListRef] = useAutoAnimate<HTMLDivElement>(autoAnimateOptions);
 
 	const loadMessages = useCallback(async () => {
 		setMessagesLoading(true);
@@ -703,14 +722,14 @@ export default function AdminDashboard() {
 						<button
 							type="button"
 							onClick={handleSignOut}
-							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.97] active:shadow-none"
 						>
 							<ArrowRightFromSquare width={18} height={18} aria-hidden="true" />
 							<span>Sign Out</span>
 						</button>
 						<Link
 							to="/syllabus"
-							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.97] active:shadow-none"
 						>
 							<ArrowLeft width={18} height={18} aria-hidden="true" />
 							<span>Back to Site</span>
@@ -720,7 +739,8 @@ export default function AdminDashboard() {
 			</header>
 
 			<main className="flex-1 w-full max-w-4xl mx-auto px-page-margin py-section flex flex-col gap-gutter-lg">
-				<section className="flex flex-col gap-gutter-md">
+				<section className="relative flex flex-col gap-gutter-md">
+					<Tidbits className="right-2 top-0 hidden h-14 w-20 sm:block" />
 					<div className="flex flex-col gap-gutter-xs">
 						<h1 className="font-display text-display-lg text-light-on-surface text-balance">
 							Admin Dashboard
@@ -740,13 +760,15 @@ export default function AdminDashboard() {
 							const Icon = tab.icon;
 							const active = activeTab === tab.key;
 							return (
-								<button
+								<m.button
 									key={tab.key}
 									type="button"
 									role="tab"
 									aria-selected={active}
 									onClick={() => setActiveTab(tab.key)}
-									className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface font-label text-label-md transition-colors duration-state-change ${
+									whileTap={{ scale: 0.96 }}
+									transition={transitions.micro}
+									className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface font-label text-label-md transition-colors duration-200 ease-out ${
 										active
 											? "shadow-cartoon-primary bg-light-primary text-light-on-primary"
 											: "shadow-cartoon-sm bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low"
@@ -759,628 +781,685 @@ export default function AdminDashboard() {
 										aria-hidden="true"
 									/>
 									<span>{tab.label}</span>
-								</button>
+								</m.button>
 							);
 						})}
 					</div>
 				</section>
 
-				{activeTab === "mcqs" && (
-					<section
-						id="panel-mcqs"
-						role="tabpanel"
-						className="flex flex-col gap-gutter-md"
-					>
-						<form
-							onSubmit={handleMcqSubmit}
-							className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
+				<AnimatePresence mode="wait" initial={false}>
+					{activeTab === "mcqs" && (
+						<m.section
+							key="panel-mcqs"
+							id="panel-mcqs"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="flex flex-col gap-gutter-md"
 						>
-							<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-								<label
-									htmlFor="mcq-json-input"
-									className="font-headline text-title-md text-light-on-surface"
-								>
-									MCQ JSON Payload
-								</label>
-
-								<div className="flex flex-wrap items-center gap-gutter-sm">
-									<button
-										type="button"
-										onClick={() => {
-											setMcqJson(JSON.stringify(SAMPLE_MCQS, null, 2));
-											setMcqStatus({
-												type: "success",
-												message:
-													"Loaded 2 sample MCQs. Ready to send to backend.",
-											});
-										}}
-										className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+							<form
+								onSubmit={handleMcqSubmit}
+								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
+							>
+								<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+									<label
+										htmlFor="mcq-json-input"
+										className="font-headline text-title-md text-light-on-surface"
 									>
-										<FileCode
-											width={16}
-											height={16}
-											className="text-light-primary"
-											aria-hidden="true"
-										/>
-										<span>Load Sample</span>
-									</button>
+										MCQ JSON Payload
+									</label>
 
-									<button
-										type="button"
-										onClick={() => {
-											const raw = mcqJson.trim();
-											if (!raw) {
-												setMcqStatus({
-													type: "error",
-													message: "Paste JSON before formatting.",
-												});
-												return;
-											}
-											try {
-												const parsed = JSON.parse(raw);
-												setMcqJson(JSON.stringify(parsed, null, 2));
-												const count = getMcqCount(parsed);
+									<div className="flex flex-wrap items-center gap-gutter-sm">
+										<button
+											type="button"
+											onClick={() => {
+												setMcqJson(JSON.stringify(SAMPLE_MCQS, null, 2));
 												setMcqStatus({
 													type: "success",
-													message: `Valid JSON formatted (${count} MCQ${count === 1 ? "" : "s"}).`,
+													message:
+														"Loaded 2 sample MCQs. Ready to send to backend.",
 												});
-											} catch (err) {
-												setMcqStatus({
-													type: "error",
-													message: `Invalid JSON: ${(err as Error).message}`,
-												});
-											}
-										}}
-										className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
-									>
-										<MagicWand
-											width={16}
-											height={16}
-											className="text-light-primary"
-											aria-hidden="true"
-										/>
-										<span>Format JSON</span>
-									</button>
+											}}
+											className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98]"
+										>
+											<FileCode
+												width={16}
+												height={16}
+												className="text-light-primary"
+												aria-hidden="true"
+											/>
+											<span>Load Sample</span>
+										</button>
+
+										<button
+											type="button"
+											onClick={() => {
+												const raw = mcqJson.trim();
+												if (!raw) {
+													setMcqStatus({
+														type: "error",
+														message: "Paste JSON before formatting.",
+													});
+													return;
+												}
+												try {
+													const parsed = JSON.parse(raw);
+													setMcqJson(JSON.stringify(parsed, null, 2));
+													const count = getMcqCount(parsed);
+													setMcqStatus({
+														type: "success",
+														message: `Valid JSON formatted (${count} MCQ${count === 1 ? "" : "s"}).`,
+													});
+												} catch (err) {
+													setMcqStatus({
+														type: "error",
+														message: `Invalid JSON: ${(err as Error).message}`,
+													});
+												}
+											}}
+											className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98]"
+										>
+											<MagicWand
+												width={16}
+												height={16}
+												className="text-light-primary"
+												aria-hidden="true"
+											/>
+											<span>Format JSON</span>
+										</button>
+
+										<button
+											type="button"
+											onClick={() => {
+												setMcqJson("");
+												setMcqStatus(null);
+											}}
+											className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98]"
+										>
+											<TrashBin width={16} height={16} aria-hidden="true" />
+											<span>Clear</span>
+										</button>
+									</div>
+								</div>
+
+								<textarea
+									id="mcq-json-input"
+									rows={15}
+									spellCheck={false}
+									value={mcqJson}
+									onChange={(e) => setMcqJson(e.target.value)}
+									placeholder={
+										'{\n  "mcqs": [\n    {\n      "subtopic_id": 0,\n      "question": "string",\n      "option_a": "string",\n      "option_b": "string",\n      "option_c": "string",\n      "option_d": "string",\n      "answer": "string",\n      "explanation": "string"\n    }\n  ]\n}'
+									}
+									className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
+								/>
+
+								<StatusBanner status={mcqStatus} />
+
+								<div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
+									<span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+										<EndpointBadge>POST</EndpointBadge>
+										<span>/mcq/bulk</span>
+									</span>
 
 									<button
-										type="button"
-										onClick={() => {
-											setMcqJson("");
-											setMcqStatus(null);
-										}}
-										className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+										type="submit"
+										disabled={mcqLoading}
+										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-150 ease-out active:scale-[0.98] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
 									>
-										<TrashBin width={16} height={16} aria-hidden="true" />
-										<span>Clear</span>
+										<span>{mcqLoading ? "Sending..." : "Send to Backend"}</span>
+										<CloudArrowUpIn width={18} height={18} aria-hidden="true" />
 									</button>
 								</div>
-							</div>
+							</form>
+						</m.section>
+					)}
 
-							<textarea
-								id="mcq-json-input"
-								rows={15}
-								spellCheck={false}
-								value={mcqJson}
-								onChange={(e) => setMcqJson(e.target.value)}
-								placeholder={
-									'{\n  "mcqs": [\n    {\n      "subtopic_id": 0,\n      "question": "string",\n      "option_a": "string",\n      "option_b": "string",\n      "option_c": "string",\n      "option_d": "string",\n      "answer": "string",\n      "explanation": "string"\n    }\n  ]\n}'
-								}
-								className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
-							/>
-
-							<StatusBanner status={mcqStatus} />
-
-							<div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant">
-								<span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
-									<EndpointBadge>POST</EndpointBadge>
-									<span>/mcq/bulk</span>
-								</span>
-
-								<button
-									type="submit"
-									disabled={mcqLoading}
-									className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md transition-all duration-state-change hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
-								>
-									<span>{mcqLoading ? "Sending..." : "Send to Backend"}</span>
-									<CloudArrowUpIn width={18} height={18} aria-hidden="true" />
-								</button>
-							</div>
-						</form>
-					</section>
-				)}
-
-				{activeTab === "syllabus" && (
-					<section
-						id="panel-syllabus"
-						role="tabpanel"
-						className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
-					>
-						<PanelCard
-							title="Add Syllabus"
-							endpoint="POST /syllabus"
-							onSubmit={handleAddSyllabus}
+					{activeTab === "syllabus" && (
+						<m.section
+							key="panel-syllabus"
+							id="panel-syllabus"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
 						>
-							<Field
-								id="add-syllabus-code"
-								label="Syllabus Code"
-								placeholder="e.g. AEiE"
-								mono
-							/>
-							<Field
-								id="add-syllabus-name"
-								label="Discipline / Syllabus Title"
-								placeholder="e.g. Electronics & Communication"
-							/>
-							<SubmitButton icon={CirclePlus}>Add Syllabus</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Delete Syllabus"
-							endpoint="DELETE /syllabus/{code}"
-							danger
-							onSubmit={handleDeleteSyllabus}
-						>
-							<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-								Remove an existing syllabus and its linked structure by entering
-								its syllabus code.
-							</p>
-							<Field
-								id="delete-syllabus-code"
-								label="Syllabus Code"
-								placeholder="e.g. AEiE"
-								mono
-								tone="danger"
-							/>
-							<SubmitButton icon={TrashBin} danger>
-								Delete Syllabus
-							</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Add Syllabus PDF Link"
-							endpoint="PATCH /syllabus/{code}/pdf-link"
-							onSubmit={handleAddPdfLink}
-							className="md:col-span-2"
-						>
-							<div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-end">
+							<PanelCard
+								title="Add Syllabus"
+								endpoint="POST /syllabus"
+								onSubmit={handleAddSyllabus}
+							>
 								<Field
-									id="pdf-syllabus-code"
+									id="add-syllabus-code"
 									label="Syllabus Code"
 									placeholder="e.g. AEiE"
 									mono
 								/>
-								<div className="md:col-span-2">
+								<Field
+									id="add-syllabus-name"
+									label="Discipline / Syllabus Title"
+									placeholder="e.g. Electronics & Communication"
+								/>
+								<SubmitButton icon={CirclePlus}>Add Syllabus</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Delete Syllabus"
+								endpoint="DELETE /syllabus/{code}"
+								danger
+								onSubmit={handleDeleteSyllabus}
+							>
+								<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+									Remove an existing syllabus and its linked structure by
+									entering its syllabus code.
+								</p>
+								<Field
+									id="delete-syllabus-code"
+									label="Syllabus Code"
+									placeholder="e.g. AEiE"
+									mono
+									tone="danger"
+								/>
+								<SubmitButton icon={TrashBin} danger>
+									Delete Syllabus
+								</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Add Syllabus PDF Link"
+								endpoint="PATCH /syllabus/{code}/pdf-link"
+								onSubmit={handleAddPdfLink}
+								className="md:col-span-2"
+							>
+								<div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-end">
 									<Field
-										id="pdf-syllabus-url"
-										label="Official Syllabus PDF URL"
-										placeholder="https://nec.gov.np/uploads/syllabus/AEiE.pdf"
-										mono
-										type="url"
-									/>
-								</div>
-							</div>
-							<SubmitButton icon={FileArrowUp}>Save PDF Link</SubmitButton>
-						</PanelCard>
-
-						<StatusBanner status={syllabusStatus} className="md:col-span-2" />
-					</section>
-				)}
-
-				{activeTab === "subjects" && (
-					<section
-						id="panel-subjects"
-						role="tabpanel"
-						className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
-					>
-						<PanelCard
-							title="Add Subject"
-							endpoint="POST /syllabus/{syllabus_code}/subjects/{subject_code}"
-							onSubmit={handleAddSubject}
-						>
-							<Field
-								id="add-subject-syllabus-code"
-								label="Parent Syllabus Code"
-								placeholder="e.g. AEiE"
-								mono
-							/>
-							<Field
-								id="add-subject-code"
-								label="Subject Code"
-								placeholder="e.g. AALL10"
-								mono
-							/>
-							<SubmitButton icon={CirclePlus}>Add Subject</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Delete Subject"
-							endpoint="DELETE /subject/{code}"
-							danger
-							onSubmit={handleDeleteSubject}
-						>
-							<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-								Delete a subject and its nested topics using its subject code.
-							</p>
-							<Field
-								id="delete-subject-code"
-								label="Subject Code"
-								placeholder="e.g. AALL10"
-								mono
-								tone="danger"
-							/>
-							<SubmitButton icon={TrashBin} danger>
-								Delete Subject
-							</SubmitButton>
-						</PanelCard>
-
-						<StatusBanner status={subjectStatus} className="md:col-span-2" />
-					</section>
-				)}
-
-				{activeTab === "topics" && (
-					<section
-						id="panel-topics"
-						role="tabpanel"
-						className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
-					>
-						<PanelCard
-							title="Add Topic"
-							endpoint="POST /topic"
-							onSubmit={handleAddTopic}
-						>
-							<Field
-								id="add-topic-subject-code"
-								label="Parent Subject Code"
-								placeholder="e.g. AALL10"
-								mono
-							/>
-							<Field
-								id="add-topic-code"
-								label="Topic Code"
-								placeholder="e.g. AALL1001"
-								mono
-							/>
-							<Field
-								id="add-topic-name"
-								label="Topic Title"
-								placeholder="e.g. Amplitude Modulation"
-							/>
-							<SubmitButton icon={CirclePlus}>Add Topic</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Delete Topic"
-							endpoint="DELETE /topic/{code}"
-							danger
-							onSubmit={handleDeleteTopic}
-						>
-							<Field
-								id="delete-topic-code"
-								label="Topic Code"
-								placeholder="e.g. AALL1001"
-								mono
-								tone="danger"
-							/>
-							<SubmitButton icon={TrashBin} danger>
-								Delete Topic
-							</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Add Subtopic"
-							endpoint="POST /subtopic"
-							onSubmit={handleAddSubtopic}
-						>
-							<Field
-								id="add-subtopic-topic-code"
-								label="Parent Topic Code"
-								placeholder="e.g. AALL1001"
-								mono
-							/>
-							<Field
-								id="add-subtopic-code"
-								label="Subtopic Code"
-								placeholder="e.g. AALL1001-01"
-								mono
-							/>
-							<Field
-								id="add-subtopic-name"
-								label="Subtopic Title"
-								placeholder="e.g. DSB-SC & SSB Modulation"
-							/>
-							<SubmitButton icon={CirclePlus}>Add Subtopic</SubmitButton>
-						</PanelCard>
-
-						<PanelCard
-							title="Delete Subtopic"
-							endpoint="DELETE /subtopic/{code}"
-							danger
-							onSubmit={handleDeleteSubtopic}
-						>
-							<Field
-								id="delete-subtopic-code"
-								label="Subtopic Code"
-								placeholder="e.g. AALL1001-01"
-								mono
-								tone="danger"
-							/>
-							<SubmitButton icon={TrashBin} danger>
-								Delete Subtopic
-							</SubmitButton>
-						</PanelCard>
-
-						<StatusBanner status={topicStatus} className="md:col-span-2" />
-					</section>
-				)}
-
-				{activeTab === "lookup" && (
-					<section
-						id="panel-lookup"
-						role="tabpanel"
-						className="flex flex-col gap-gutter-lg"
-					>
-						<form
-							onSubmit={handleLookup}
-							className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
-						>
-							<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-								<h2 className="font-headline text-title-md text-light-on-surface">
-									Get Subjects & Topics by Syllabus Code
-								</h2>
-								<EndpointBadge>GET /syllabus/{"{code}"}/subjects</EndpointBadge>
-							</div>
-
-							<div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-md">
-								<div className="flex-1">
-									<label
-										htmlFor="lookup-syllabus-code"
-										className="block font-label text-label-sm text-light-on-surface mb-gutter-xs"
-									>
-										Syllabus Code
-									</label>
-									<input
-										id="lookup-syllabus-code"
-										type="text"
-										required
-										value={lookupCode}
-										onChange={(e) => setLookupCode(e.target.value)}
+										id="pdf-syllabus-code"
+										label="Syllabus Code"
 										placeholder="e.g. AEiE"
-										className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
+										mono
 									/>
-								</div>
-
-								<button
-									type="submit"
-									disabled={lookupLoading}
-									className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60"
-								>
-									<Magnifier width={18} height={18} aria-hidden="true" />
-									<span>
-										{lookupLoading ? "Fetching..." : "Fetch Structure"}
-									</span>
-								</button>
-							</div>
-						</form>
-
-						{(lookup || lookupError) && (
-							<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
-								<div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
-									<div>
-										<span className="font-mono text-mono-sm text-light-primary-container font-bold">
-											{lookup?.code ?? lookupCode.trim()}
-										</span>
-										<h3 className="font-headline text-title-md text-light-on-surface">
-											{lookup?.title ??
-												(lookupError
-													? "Syllabus not found"
-													: "Loading structure...")}
-										</h3>
+									<div className="md:col-span-2">
+										<Field
+											id="pdf-syllabus-url"
+											label="Official Syllabus PDF URL"
+											placeholder="https://nec.gov.np/uploads/syllabus/AEiE.pdf"
+											mono
+											type="url"
+										/>
 									</div>
-									<span className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
-										{lookupSubjectCount} Subject
-										{lookupSubjectCount === 1 ? "" : "s"}
-									</span>
+								</div>
+								<SubmitButton icon={FileArrowUp}>Save PDF Link</SubmitButton>
+							</PanelCard>
+
+							<StatusBanner status={syllabusStatus} className="md:col-span-2" />
+						</m.section>
+					)}
+
+					{activeTab === "subjects" && (
+						<m.section
+							key="panel-subjects"
+							id="panel-subjects"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
+						>
+							<PanelCard
+								title="Add Subject"
+								endpoint="POST /syllabus/{syllabus_code}/subjects/{subject_code}"
+								onSubmit={handleAddSubject}
+							>
+								<Field
+									id="add-subject-syllabus-code"
+									label="Parent Syllabus Code"
+									placeholder="e.g. AEiE"
+									mono
+								/>
+								<Field
+									id="add-subject-code"
+									label="Subject Code"
+									placeholder="e.g. AALL10"
+									mono
+								/>
+								<SubmitButton icon={CirclePlus}>Add Subject</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Delete Subject"
+								endpoint="DELETE /subject/{code}"
+								danger
+								onSubmit={handleDeleteSubject}
+							>
+								<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+									Delete a subject and its nested topics using its subject code.
+								</p>
+								<Field
+									id="delete-subject-code"
+									label="Subject Code"
+									placeholder="e.g. AALL10"
+									mono
+									tone="danger"
+								/>
+								<SubmitButton icon={TrashBin} danger>
+									Delete Subject
+								</SubmitButton>
+							</PanelCard>
+
+							<StatusBanner status={subjectStatus} className="md:col-span-2" />
+						</m.section>
+					)}
+
+					{activeTab === "topics" && (
+						<m.section
+							key="panel-topics"
+							id="panel-topics"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start"
+						>
+							<PanelCard
+								title="Add Topic"
+								endpoint="POST /topic"
+								onSubmit={handleAddTopic}
+							>
+								<Field
+									id="add-topic-subject-code"
+									label="Parent Subject Code"
+									placeholder="e.g. AALL10"
+									mono
+								/>
+								<Field
+									id="add-topic-code"
+									label="Topic Code"
+									placeholder="e.g. AALL1001"
+									mono
+								/>
+								<Field
+									id="add-topic-name"
+									label="Topic Title"
+									placeholder="e.g. Amplitude Modulation"
+								/>
+								<SubmitButton icon={CirclePlus}>Add Topic</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Delete Topic"
+								endpoint="DELETE /topic/{code}"
+								danger
+								onSubmit={handleDeleteTopic}
+							>
+								<Field
+									id="delete-topic-code"
+									label="Topic Code"
+									placeholder="e.g. AALL1001"
+									mono
+									tone="danger"
+								/>
+								<SubmitButton icon={TrashBin} danger>
+									Delete Topic
+								</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Add Subtopic"
+								endpoint="POST /subtopic"
+								onSubmit={handleAddSubtopic}
+							>
+								<Field
+									id="add-subtopic-topic-code"
+									label="Parent Topic Code"
+									placeholder="e.g. AALL1001"
+									mono
+								/>
+								<Field
+									id="add-subtopic-code"
+									label="Subtopic Code"
+									placeholder="e.g. AALL1001-01"
+									mono
+								/>
+								<Field
+									id="add-subtopic-name"
+									label="Subtopic Title"
+									placeholder="e.g. DSB-SC & SSB Modulation"
+								/>
+								<SubmitButton icon={CirclePlus}>Add Subtopic</SubmitButton>
+							</PanelCard>
+
+							<PanelCard
+								title="Delete Subtopic"
+								endpoint="DELETE /subtopic/{code}"
+								danger
+								onSubmit={handleDeleteSubtopic}
+							>
+								<Field
+									id="delete-subtopic-code"
+									label="Subtopic Code"
+									placeholder="e.g. AALL1001-01"
+									mono
+									tone="danger"
+								/>
+								<SubmitButton icon={TrashBin} danger>
+									Delete Subtopic
+								</SubmitButton>
+							</PanelCard>
+
+							<StatusBanner status={topicStatus} className="md:col-span-2" />
+						</m.section>
+					)}
+
+					{activeTab === "lookup" && (
+						<m.section
+							key="panel-lookup"
+							id="panel-lookup"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="flex flex-col gap-gutter-lg"
+						>
+							<form
+								onSubmit={handleLookup}
+								className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md"
+							>
+								<div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+									<h2 className="font-headline text-title-md text-light-on-surface">
+										Get Subjects & Topics by Syllabus Code
+									</h2>
+									<EndpointBadge>
+										GET /syllabus/{"{code}"}/subjects
+									</EndpointBadge>
 								</div>
 
-								{lookupError ? (
+								<div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-md">
+									<div className="flex-1">
+										<label
+											htmlFor="lookup-syllabus-code"
+											className="block font-label text-label-sm text-light-on-surface mb-gutter-xs"
+										>
+											Syllabus Code
+										</label>
+										<input
+											id="lookup-syllabus-code"
+											type="text"
+											required
+											value={lookupCode}
+											onChange={(e) => setLookupCode(e.target.value)}
+											placeholder="e.g. AEiE"
+											className="w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-light-primary"
+										/>
+									</div>
+
+									<button
+										type="submit"
+										disabled={lookupLoading}
+										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-md hover:bg-light-primary-container transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.98] disabled:opacity-60"
+									>
+										<Magnifier width={18} height={18} aria-hidden="true" />
+										<span>
+											{lookupLoading ? "Fetching..." : "Fetch Structure"}
+										</span>
+									</button>
+								</div>
+							</form>
+
+							{(lookup || lookupError) && (
+								<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+									<div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+										<div>
+											<span className="font-mono text-mono-sm text-light-primary-container font-bold">
+												{lookup?.code ?? lookupCode.trim()}
+											</span>
+											<h3 className="font-headline text-title-md text-light-on-surface">
+												{lookup?.title ??
+													(lookupError
+														? "Syllabus not found"
+														: "Loading structure...")}
+											</h3>
+										</div>
+										<span className="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+											{lookupSubjectCount} Subject
+											{lookupSubjectCount === 1 ? "" : "s"}
+										</span>
+									</div>
+
+									{lookupError ? (
+										<p className="font-body text-body-sm text-light-on-surface-variant">
+											{lookupError}
+										</p>
+									) : lookup && lookup.subjects.length === 0 ? (
+										<p className="font-body text-body-sm text-light-on-surface-variant">
+											No subjects have been added to this syllabus yet.
+										</p>
+									) : (
+										<div className="flex flex-col gap-gutter-md">
+											{lookup?.subjects.map((subject) => (
+												<div
+													key={subject.id}
+													className="rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm"
+												>
+													<div className="flex items-center justify-between gap-gutter-sm">
+														<span className="font-headline text-title-md text-light-on-surface">
+															{subject.subject_name}
+														</span>
+														<span className="px-gutter-sm py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold">
+															{subject.subject_code}
+														</span>
+													</div>
+
+													{subject.topics.length === 0 ? (
+														<p className="font-body text-body-sm text-light-on-surface-variant">
+															No topics added yet.
+														</p>
+													) : (
+														subject.topics.map((topic) => (
+															<div
+																key={topic.id}
+																className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-gutter-xs"
+															>
+																<div className="flex items-center justify-between gap-gutter-sm">
+																	<span className="font-label text-label-md text-light-on-surface">
+																		{topic.topic_name}
+																	</span>
+																	<span className="font-mono text-mono-sm text-light-on-surface-variant">
+																		{topic.topic_code}
+																	</span>
+																</div>
+																<div className="flex flex-wrap gap-gutter-xs">
+																	{topic.subtopics.length === 0 ? (
+																		<span className="font-body text-body-sm text-light-on-surface-variant">
+																			No subtopics
+																		</span>
+																	) : (
+																		topic.subtopics.map((subtopic) => (
+																			<span
+																				key={subtopic.id}
+																				className="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant"
+																			>
+																				{subtopic.subtopic_code} ·{" "}
+																				{subtopic.subtopic_name}
+																			</span>
+																		))
+																	)}
+																</div>
+															</div>
+														))
+													)}
+												</div>
+											))}
+										</div>
+									)}
+								</div>
+							)}
+						</m.section>
+					)}
+
+					{activeTab === "messages" && (
+						<m.section
+							key="panel-messages"
+							id="panel-messages"
+							role="tabpanel"
+							initial={{ opacity: 0, y: 6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -4 }}
+							transition={transitions.component}
+							className="flex flex-col gap-gutter-lg"
+						>
+							<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
+								<div className="flex flex-wrap items-start justify-between gap-gutter-md">
+									<div className="flex flex-col gap-gutter-xs">
+										<h2 className="font-headline text-title-md text-light-on-surface">
+											Contact Messages
+										</h2>
+										<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+											Messages submitted through the public contact form.
+										</p>
+									</div>
+									<div className="flex flex-wrap items-center gap-gutter-sm">
+										<span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-mono text-mono-sm text-light-primary-container">
+											{unreadMessageCount} unread · {messages.length} total
+										</span>
+										<button
+											type="button"
+											onClick={() => void loadMessages()}
+											disabled={messagesLoading}
+											className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface transition-all duration-150 ease-out hover:bg-light-surface-container-low active:translate-y-[1px] active:scale-[0.97] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+										>
+											<m.span
+												animate={
+													messagesLoading ? { rotate: 360 } : { rotate: 0 }
+												}
+												transition={
+													messagesLoading
+														? {
+																duration: 0.8,
+																repeat: Number.POSITIVE_INFINITY,
+																ease: "linear",
+															}
+														: transitions.micro
+												}
+												className="inline-flex"
+												aria-hidden="true"
+											>
+												<ArrowRotateRight width={18} height={18} />
+											</m.span>
+											<span>
+												{messagesLoading ? "Refreshing..." : "Refresh"}
+											</span>
+										</button>
+									</div>
+								</div>
+
+								<StatusBanner status={messagesStatus} />
+
+								{messagesLoading && messages.length === 0 ? (
+									<div className="flex flex-col gap-gutter-md">
+										{["message-1", "message-2"].map((key) => (
+											<Skeleton
+												key={key}
+												className="h-32 rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low"
+											/>
+										))}
+									</div>
+								) : messages.length === 0 ? (
 									<p className="font-body text-body-sm text-light-on-surface-variant">
-										{lookupError}
-									</p>
-								) : lookup && lookup.subjects.length === 0 ? (
-									<p className="font-body text-body-sm text-light-on-surface-variant">
-										No subjects have been added to this syllabus yet.
+										No messages yet. New contact form submissions will appear
+										here.
 									</p>
 								) : (
-									<div className="flex flex-col gap-gutter-md">
-										{lookup?.subjects.map((subject) => (
-											<div
-												key={subject.id}
-												className="rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm"
-											>
-												<div className="flex items-center justify-between gap-gutter-sm">
-													<span className="font-headline text-title-md text-light-on-surface">
-														{subject.subject_name}
-													</span>
-													<span className="px-gutter-sm py-0.5 rounded-xs bg-light-surface-variant font-mono text-mono-sm text-light-primary-container font-bold">
-														{subject.subject_code}
-													</span>
-												</div>
-
-												{subject.topics.length === 0 ? (
-													<p className="font-body text-body-sm text-light-on-surface-variant">
-														No topics added yet.
-													</p>
-												) : (
-													subject.topics.map((topic) => (
-														<div
-															key={topic.id}
-															className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm flex flex-col gap-gutter-xs"
-														>
-															<div className="flex items-center justify-between gap-gutter-sm">
-																<span className="font-label text-label-md text-light-on-surface">
-																	{topic.topic_name}
+									<div
+										ref={messagesListRef}
+										className="flex flex-col gap-gutter-md"
+									>
+										{messages.map((message) => {
+											const busy = messageActionId === message.id;
+											return (
+												<article
+													key={message.id}
+													className={`rounded-lg border-2 p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-200 ease-out ${
+														message.is_read
+															? "border-light-on-surface bg-light-surface-container-low"
+															: "border-light-primary bg-light-surface-container"
+													}`}
+												>
+													<header className="flex flex-wrap items-start justify-between gap-gutter-sm">
+														<div className="flex min-w-0 flex-col gap-gutter-xs">
+															<div className="flex flex-wrap items-center gap-gutter-sm">
+																<span className="font-headline text-title-md text-light-on-surface">
+																	{message.name}
 																</span>
-																<span className="font-mono text-mono-sm text-light-on-surface-variant">
-																	{topic.topic_code}
-																</span>
-															</div>
-															<div className="flex flex-wrap gap-gutter-xs">
-																{topic.subtopics.length === 0 ? (
-																	<span className="font-body text-body-sm text-light-on-surface-variant">
-																		No subtopics
+																{!message.is_read && (
+																	<span className="inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
+																		New
 																	</span>
-																) : (
-																	topic.subtopics.map((subtopic) => (
-																		<span
-																			key={subtopic.id}
-																			className="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant"
-																		>
-																			{subtopic.subtopic_code} ·{" "}
-																			{subtopic.subtopic_name}
-																		</span>
-																	))
 																)}
 															</div>
+															<a
+																href={`mailto:${message.email}`}
+																className="font-mono text-mono-sm text-light-primary-container hover:underline"
+															>
+																{message.email}
+															</a>
 														</div>
-													))
-												)}
-											</div>
-										))}
+														<span className="font-body text-body-sm text-light-on-surface-variant">
+															{formatContactDate(message.created_at)}
+														</span>
+													</header>
+
+													<p className="whitespace-pre-wrap font-body text-body-sm text-light-on-surface">
+														{message.message}
+													</p>
+
+													<div className="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
+														<button
+															type="button"
+															onClick={() =>
+																void handleToggleMessageRead(message)
+															}
+															disabled={busy}
+															className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface transition-all duration-150 ease-out hover:bg-light-surface-container-low active:translate-y-[1px] active:scale-[0.97] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+														>
+															<Envelope
+																width={16}
+																height={16}
+																aria-hidden="true"
+															/>
+															<span>
+																{message.is_read ? "Mark unread" : "Mark read"}
+															</span>
+														</button>
+														<button
+															type="button"
+															onClick={() => void handleDeleteMessage(message)}
+															disabled={busy}
+															className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-error text-light-on-error font-label text-label-sm transition-all duration-150 ease-out hover:opacity-90 active:translate-y-[1px] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+														>
+															<TrashBin
+																width={16}
+																height={16}
+																aria-hidden="true"
+															/>
+															<span>{busy ? "Working..." : "Delete"}</span>
+														</button>
+													</div>
+												</article>
+											);
+										})}
 									</div>
 								)}
 							</div>
-						)}
-					</section>
-				)}
-
-				{activeTab === "messages" && (
-					<section
-						id="panel-messages"
-						role="tabpanel"
-						className="flex flex-col gap-gutter-lg"
-					>
-						<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-md">
-							<div className="flex flex-wrap items-start justify-between gap-gutter-md">
-								<div className="flex flex-col gap-gutter-xs">
-									<h2 className="font-headline text-title-md text-light-on-surface">
-										Contact Messages
-									</h2>
-									<p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-										Messages submitted through the public contact form.
-									</p>
-								</div>
-								<div className="flex flex-wrap items-center gap-gutter-sm">
-									<span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-mono text-mono-sm text-light-primary-container">
-										{unreadMessageCount} unread · {messages.length} total
-									</span>
-									<button
-										type="button"
-										onClick={() => void loadMessages()}
-										disabled={messagesLoading}
-										className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change disabled:opacity-60"
-									>
-										<ArrowRotateRight
-											width={18}
-											height={18}
-											aria-hidden="true"
-										/>
-										<span>{messagesLoading ? "Refreshing..." : "Refresh"}</span>
-									</button>
-								</div>
-							</div>
-
-							<StatusBanner status={messagesStatus} />
-
-							{messagesLoading && messages.length === 0 ? (
-								<p className="font-body text-body-sm text-light-on-surface-variant">
-									Loading messages...
-								</p>
-							) : messages.length === 0 ? (
-								<p className="font-body text-body-sm text-light-on-surface-variant">
-									No messages yet. New contact form submissions will appear
-									here.
-								</p>
-							) : (
-								<div className="flex flex-col gap-gutter-md">
-									{messages.map((message) => {
-										const busy = messageActionId === message.id;
-										return (
-											<article
-												key={message.id}
-												className={`rounded-lg border-2 p-gutter-md flex flex-col gap-gutter-sm ${
-													message.is_read
-														? "border-light-on-surface bg-light-surface-container-low"
-														: "border-light-primary bg-light-surface-container"
-												}`}
-											>
-												<header className="flex flex-wrap items-start justify-between gap-gutter-sm">
-													<div className="flex min-w-0 flex-col gap-gutter-xs">
-														<div className="flex flex-wrap items-center gap-gutter-sm">
-															<span className="font-headline text-title-md text-light-on-surface">
-																{message.name}
-															</span>
-															{!message.is_read && (
-																<span className="inline-flex items-center px-gutter-xs py-0.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
-																	New
-																</span>
-															)}
-														</div>
-														<a
-															href={`mailto:${message.email}`}
-															className="font-mono text-mono-sm text-light-primary-container hover:underline"
-														>
-															{message.email}
-														</a>
-													</div>
-													<span className="font-body text-body-sm text-light-on-surface-variant">
-														{formatContactDate(message.created_at)}
-													</span>
-												</header>
-
-												<p className="whitespace-pre-wrap font-body text-body-sm text-light-on-surface">
-													{message.message}
-												</p>
-
-												<div className="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant">
-													<button
-														type="button"
-														onClick={() =>
-															void handleToggleMessageRead(message)
-														}
-														disabled={busy}
-														className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change disabled:opacity-60"
-													>
-														<Envelope
-															width={16}
-															height={16}
-															aria-hidden="true"
-														/>
-														<span>
-															{message.is_read ? "Mark unread" : "Mark read"}
-														</span>
-													</button>
-													<button
-														type="button"
-														onClick={() => void handleDeleteMessage(message)}
-														disabled={busy}
-														className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-error text-light-on-error font-label text-label-sm hover:opacity-90 transition-colors duration-state-change disabled:opacity-60"
-													>
-														<TrashBin
-															width={16}
-															height={16}
-															aria-hidden="true"
-														/>
-														<span>{busy ? "Working..." : "Delete"}</span>
-													</button>
-												</div>
-											</article>
-										);
-									})}
-								</div>
-							)}
-						</div>
-					</section>
-				)}
+						</m.section>
+					)}
+				</AnimatePresence>
 			</main>
 		</div>
 	);

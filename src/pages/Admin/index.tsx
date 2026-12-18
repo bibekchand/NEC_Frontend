@@ -1,8 +1,11 @@
 import { ArrowLeft, Eye, EyeSlash, Key } from "@gravity-ui/icons";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import api from "../../api/axios";
 import necPrepLogo from "../../assets/common/nec-prep-logo.png";
+import Tidbits from "../../components/Tidbits";
+import { transitions } from "../../motion/presets";
 
 export default function AdminPage() {
 	const navigate = useNavigate();
@@ -74,7 +77,7 @@ export default function AdminPage() {
 					<div className="flex items-center gap-gutter-sm">
 						<Link
 							to="/syllabus"
-							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change"
+							className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md border-2 border-light-on-surface shadow-cartoon-sm bg-light-surface-container-lowest font-label text-label-md text-light-on-surface transition-all duration-150 ease-out hover:bg-light-surface-container-low active:translate-y-[1px] active:scale-[0.98] active:shadow-none"
 						>
 							<ArrowLeft width={18} height={18} aria-hidden="true" />
 							<span>Back to Site</span>
@@ -85,7 +88,13 @@ export default function AdminPage() {
 
 			<main className="flex-1 w-full max-w-5xl mx-auto px-page-margin py-section flex flex-col justify-center">
 				<section className="w-full max-w-md mx-auto">
-					<div className="bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-lg">
+					<m.div
+						initial={{ opacity: 0, y: 10 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={transitions.component}
+						className="relative bg-light-surface-container-lowest border-2 border-light-on-surface rounded-xl shadow-cartoon p-gutter-xl flex flex-col gap-gutter-lg"
+					>
+						<Tidbits className="right-5 top-5 hidden h-12 w-16 sm:block" />
 						<div className="flex flex-col items-center text-center gap-gutter-sm">
 							<div className="w-16 h-16 rounded-xl bg-light-surface-variant border-2 border-light-on-surface shadow-cartoon-sm flex items-center justify-center p-gutter-xs">
 								<img
@@ -158,22 +167,34 @@ export default function AdminPage() {
 								</div>
 							</div>
 
-							{loginError && (
-								<div className="rounded-md border-2 border-light-error bg-light-error-container px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-error-container">
-									{loginError}
-								</div>
-							)}
+							<AnimatePresence initial={false}>
+								{loginError ? (
+									<m.div
+										key={loginError}
+										role="alert"
+										initial={{ opacity: 0, y: -4, height: 0 }}
+										animate={{ opacity: 1, y: 0, height: "auto" }}
+										exit={{ opacity: 0, y: -4, height: 0 }}
+										transition={transitions.micro}
+										className="overflow-hidden"
+									>
+										<div className="rounded-md border-2 border-light-error bg-light-error-container px-gutter-sm py-gutter-xs font-body text-body-sm text-light-on-error-container">
+											{loginError}
+										</div>
+									</m.div>
+								) : null}
+							</AnimatePresence>
 
 							<button
 								type="submit"
 								disabled={loginLoading}
-								className="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-lg transition-all duration-state-change hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:opacity-60"
+								className="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shadow-cartoon-primary font-label text-label-lg transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.99] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								<span>{loginLoading ? "Signing In..." : "Sign In"}</span>
 								<Key width={18} height={18} aria-hidden="true" />
 							</button>
 						</form>
-					</div>
+					</m.div>
 				</section>
 			</main>
 		</div>

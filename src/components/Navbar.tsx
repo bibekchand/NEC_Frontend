@@ -54,10 +54,13 @@ export default function Navbar() {
 				<div className="flex items-center gap-gutter-sm">
 					<Link
 						to="/practice"
-						className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+						className="group inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:-translate-y-[1px] hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
 					>
 						<span>Quick Practice</span>
-						<ArrowRight className="h-4 w-4" aria-hidden="true" />
+						<ArrowRight
+							className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+							aria-hidden="true"
+						/>
 					</Link>
 				</div>
 			</div>

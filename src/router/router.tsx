@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import AppLayout from "../components/AppLayout";
+import PageTransition from "../components/motion/PageTransition";
 import About from "../pages/About";
 import Admin from "../pages/Admin";
 import AdminDashboard from "../pages/AdminDashboard";
@@ -9,6 +10,22 @@ import NotFound from "../pages/NotFound";
 import Practice from "../pages/Practice";
 import Support from "../pages/Support";
 import Syllabus from "../pages/Syllabus";
+
+function AdminRoute() {
+	return (
+		<PageTransition>
+			<Admin />
+		</PageTransition>
+	);
+}
+
+function AdminDashboardRoute() {
+	return (
+		<PageTransition>
+			<AdminDashboard />
+		</PageTransition>
+	);
+}
 
 const router = createBrowserRouter([
 	{
@@ -47,11 +64,11 @@ const router = createBrowserRouter([
 	},
 	{
 		path: "/admin",
-		Component: Admin,
+		Component: AdminRoute,
 	},
 	{
 		path: "/admin/dashboard",
-		Component: AdminDashboard,
+		Component: AdminDashboardRoute,
 	},
 ]);
 

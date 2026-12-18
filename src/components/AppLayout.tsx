@@ -1,5 +1,7 @@
-import { Outlet, useNavigation } from "react-router";
+import { AnimatePresence } from "motion/react";
+import { useLocation, useNavigation, useOutlet } from "react-router";
 import Footer from "./Footer";
+import PageTransition from "./motion/PageTransition";
 import Navbar from "./Navbar";
 
 function RouteLoadingBar({ active }: { active: boolean }) {
@@ -9,7 +11,7 @@ function RouteLoadingBar({ active }: { active: boolean }) {
 			aria-hidden={!active}
 		>
 			<div
-				className={`h-full w-1/3 rounded-full bg-light-primary transition-opacity duration-150 ${
+				className={`h-full w-1/3 rounded-full bg-light-primary transition-opacity duration-150 ease-out ${
 					active ? "animate-route-loading opacity-100" : "opacity-0"
 				}`}
 			/>
@@ -24,6 +26,8 @@ function RouteLoadingBar({ active }: { active: boolean }) {
 
 export default function AppLayout() {
 	const navigation = useNavigation();
+	const location = useLocation();
+	const outlet = useOutlet();
 	const isLoading = navigation.state === "loading";
 
 	return (
@@ -31,12 +35,19 @@ export default function AppLayout() {
 			<Navbar />
 			<RouteLoadingBar active={isLoading} />
 			<div
-				className={`flex flex-1 flex-col transition-opacity duration-150 ${
+				className={`flex flex-1 flex-col transition-opacity duration-150 ease-out ${
 					isLoading ? "pointer-events-none opacity-55" : "opacity-100"
 				}`}
 				aria-busy={isLoading}
 			>
-				<Outlet />
+				<AnimatePresence mode="wait" initial={false}>
+					<PageTransition
+						key={location.pathname}
+						className="flex flex-1 flex-col"
+					>
+						{outlet}
+					</PageTransition>
+				</AnimatePresence>
 			</div>
 			<Footer />
 		</div>

@@ -3,19 +3,31 @@ import {
 	ArrowRight,
 	ArrowRotateLeft,
 	Bulb,
-	ChevronDown,
-	ChevronUp,
 	CircleCheck,
 	CircleInfo,
 	CircleXmark,
 } from "@gravity-ui/icons";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { AnimatePresence, m } from "motion/react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import summaryMascot from "../../assets/pages/practice/topic-practice-corgi.png";
 import MathText from "../../components/MathText";
-import { getDisciplineVisual } from "../../constants/disciplineVisuals";
+import AnimatedNumber from "../../components/motion/AnimatedNumber";
+import Skeleton from "../../components/Skeleton";
+import Tidbits from "../../components/Tidbits";
+import TopicSubtopicNav from "../../components/TopicSubtopicNav";
 import { queryKeys } from "../../constants/queryKeys";
+import {
+	fadeInVariants,
+	fadeUpVariants,
+	feedbackCardVariants,
+	navigationLockMs,
+	questionSlideVariants,
+	staggerContainerVariants,
+	summaryCardVariants,
+	transitions,
+} from "../../motion/presets";
 import type { Mcq, Subject, Syllabus } from "../../services/syllabus";
 import {
 	getMcqsBySubtopic,
@@ -38,10 +50,6 @@ function sortSyllabi<T extends { syllabus_code: string }>(items: T[]): T[] {
 	});
 }
 
-function plural(count: number, noun: string): string {
-	return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
 function optionEntries(question: Mcq): { letter: OptionKey; text: string }[] {
 	return [
 		{ letter: "A", text: question.option_a ?? "" },
@@ -58,17 +66,18 @@ type AnswerState = {
 
 function PracticeSkeleton() {
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
-			<div className="h-6 w-36 animate-pulse rounded bg-light-surface-container" />
-			<div className="flex flex-col gap-gutter-sm">
-				<div className="h-7 w-48 animate-pulse rounded bg-light-surface-container" />
-				<div className="h-10 w-full max-w-md animate-pulse rounded bg-light-surface-container" />
-			</div>
-			<div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-12">
-				<div className="h-[520px] animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low lg:col-span-5" />
-				<div className="flex flex-col gap-gutter-lg lg:col-span-7">
-					<div className="h-24 animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
-					<div className="h-[420px] animate-pulse rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
+			<div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
+				<div className="flex flex-col gap-gutter-lg lg:col-span-6">
+					<div className="flex flex-col gap-gutter-sm">
+						<Skeleton className="h-6 w-40 rounded-full bg-light-surface-container" />
+						<Skeleton className="h-8 w-56 rounded-md bg-light-surface-container" />
+					</div>
+					<Skeleton className="h-[520px] rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
+				</div>
+				<div className="flex flex-col gap-gutter-md lg:col-span-6">
+					<Skeleton className="h-20 rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
+					<Skeleton className="h-[420px] rounded-xl border-2 border-light-outline-variant bg-light-surface-container-low" />
 				</div>
 			</div>
 		</main>
@@ -87,7 +96,7 @@ function PracticeError({ onRetry }: { onRetry: () => void }) {
 			<button
 				type="button"
 				onClick={onRetry}
-				className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
+				className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
 			>
 				Try again
 			</button>
@@ -114,22 +123,49 @@ function PracticeContent({
 		useState(initialSubjectCode);
 	const [activeTopicCode, setActiveTopicCode] = useState(initialTopicCode);
 	const [activeSubtopicCode, setActiveSubtopicCode] = useState("");
-	const [expandedTopicCodes, setExpandedTopicCodes] = useState<string[]>(
-		initialTopicCode ? [initialTopicCode] : [],
-	);
+	const [expandedTopicCode, setExpandedTopicCode] = useState(initialTopicCode);
+	const [completedSubtopicCodes, setCompletedSubtopicCodes] = useState<
+		string[]
+	>([]);
 	const [questionIndex, setQuestionIndex] = useState(0);
 	const [answers, setAnswers] = useState<Record<string, AnswerState>>({});
 	const [isShowingSummary, setIsShowingSummary] = useState(false);
 	const [showNote, setShowNote] = useState(false);
+	const [questionDirection, setQuestionDirection] = useState<1 | -1>(1);
 	const didInitTopicRef = useRef(false);
+	const navLockRef = useRef(false);
+	const navLockTimeoutRef = useRef<number | null>(null);
+
+	const lockQuestionNavigation = () => {
+		navLockRef.current = true;
+		if (navLockTimeoutRef.current !== null) {
+			window.clearTimeout(navLockTimeoutRef.current);
+		}
+		navLockTimeoutRef.current = window.setTimeout(() => {
+			navLockRef.current = false;
+			navLockTimeoutRef.current = null;
+		}, navigationLockMs);
+	};
+
+	const resetQuestionNavigationLock = () => {
+		navLockRef.current = false;
+		if (navLockTimeoutRef.current !== null) {
+			window.clearTimeout(navLockTimeoutRef.current);
+			navLockTimeoutRef.current = null;
+		}
+	};
+
+	useEffect(() => {
+		return () => {
+			if (navLockTimeoutRef.current !== null) {
+				window.clearTimeout(navLockTimeoutRef.current);
+			}
+		};
+	}, []);
 
 	const activeSyllabus =
 		syllabi.find((syllabus) => syllabus.syllabus_code === activeSyllabusCode) ??
 		syllabi[0];
-	const activeVisual = getDisciplineVisual(
-		activeSyllabus?.syllabus_code,
-		activeSyllabus ? syllabi.indexOf(activeSyllabus) : 0,
-	);
 	const activeSubject =
 		subjects.find((subject) => subject.subject_code === activeSubjectCode) ??
 		subjects[0];
@@ -171,25 +207,18 @@ function PracticeContent({
 				initialTopic?.subtopics[0]?.subtopic_code ?? "";
 			setActiveTopicCode(initialTopicCodeResolved);
 			setActiveSubtopicCode(initialSubtopicCodeResolved);
-			setExpandedTopicCodes(
-				initialTopicCodeResolved ? [initialTopicCodeResolved] : [],
-			);
+			setExpandedTopicCode(initialTopicCodeResolved);
 			didInitTopicRef.current = true;
 			return;
 		}
 
 		if (nextTopicCode !== activeTopicCode) {
 			setActiveTopicCode(nextTopicCode);
+			setExpandedTopicCode(nextTopicCode);
 		}
 		if (nextSubtopicCode !== activeSubtopicCode) {
 			setActiveSubtopicCode(nextSubtopicCode);
 		}
-		setExpandedTopicCodes((current) => {
-			if (nextTopicCode && !current.includes(nextTopicCode)) {
-				return [...current, nextTopicCode];
-			}
-			return current;
-		});
 	}, [topics, activeTopicCode, activeSubtopicCode, initialTopicCode]);
 
 	// When subject changes, reset topic init so we pick first topic of new subject.
@@ -200,11 +229,18 @@ function PracticeContent({
 			didInitTopicRef.current = true; // treat as initialized; we'll pick first topic below
 			setActiveTopicCode("");
 			setActiveSubtopicCode("");
-			setExpandedTopicCodes([]);
+			setExpandedTopicCode("");
+			setCompletedSubtopicCodes([]);
 			setQuestionIndex(0);
 			setAnswers({});
 			setIsShowingSummary(false);
 			setShowNote(false);
+			setQuestionDirection(1);
+			navLockRef.current = false;
+			if (navLockTimeoutRef.current !== null) {
+				window.clearTimeout(navLockTimeoutRef.current);
+				navLockTimeoutRef.current = null;
+			}
 		}
 	}, [activeSubjectCode]);
 
@@ -215,7 +251,7 @@ function PracticeContent({
 			const first = topics[0];
 			setActiveTopicCode(first.topic_code);
 			setActiveSubtopicCode(first.subtopics[0]?.subtopic_code ?? "");
-			setExpandedTopicCodes(first.topic_code ? [first.topic_code] : []);
+			setExpandedTopicCode(first.topic_code ?? "");
 		}
 	}, [topics, activeTopicCode]);
 
@@ -240,35 +276,52 @@ function PracticeContent({
 	const safeQuestionIndex =
 		questions.length === 0 ? 0 : Math.min(questionIndex, questions.length - 1);
 	const currentQuestion = questions[safeQuestionIndex];
-	const totalSubtopics = topics.reduce(
-		(sum, topic) => sum + topic.subtopics.length,
-		0,
-	);
 
 	const answerKeyPrefix = `${activeSubject?.subject_code ?? ""}:${
 		activeTopic?.topic_code ?? ""
 	}:${activeSubtopic?.subtopic_code ?? ""}`;
 	const currentAnswer = answers[`${answerKeyPrefix}:${safeQuestionIndex}`];
-	const answeredValues = Object.values(answers);
-	const correctCount = answeredValues.filter((a) => a.correct).length;
+
+	// Mark a subtopic complete once all its questions are answered or its summary is reached.
+	useEffect(() => {
+		const subjectCode = activeSubject?.subject_code ?? "";
+		const topicCode = activeTopic?.topic_code ?? "";
+		const subtopicCode = activeSubtopic?.subtopic_code ?? "";
+		if (!subjectCode || !topicCode || !subtopicCode || questions.length === 0) {
+			return;
+		}
+
+		const prefix = `${subjectCode}:${topicCode}:${subtopicCode}:`;
+		const allAnswered = questions.every((_, index) =>
+			Boolean(answers[`${prefix}${index}`]),
+		);
+		if (!isShowingSummary && !allAnswered) return;
+
+		setCompletedSubtopicCodes((current) =>
+			current.includes(subtopicCode) ? current : [...current, subtopicCode],
+		);
+	}, [
+		activeSubject?.subject_code,
+		activeTopic?.topic_code,
+		activeSubtopic?.subtopic_code,
+		questions,
+		answers,
+		isShowingSummary,
+	]);
 
 	const toggleTopic = (topicCode: string) => {
-		setExpandedTopicCodes((current) =>
-			current.includes(topicCode)
-				? current.filter((code) => code !== topicCode)
-				: [...current, topicCode],
-		);
+		setExpandedTopicCode((current) => (current === topicCode ? "" : topicCode));
 	};
 
 	const selectSubtopic = (topicCode: string, subtopicCode: string) => {
 		setActiveTopicCode(topicCode);
 		setActiveSubtopicCode(subtopicCode);
-		setExpandedTopicCodes((current) =>
-			current.includes(topicCode) ? current : [...current, topicCode],
-		);
+		setExpandedTopicCode(topicCode);
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
 		setShowNote(false);
+		setQuestionDirection(1);
+		resetQuestionNavigationLock();
 	};
 
 	const changeSubject = (subjectCode: string) => {
@@ -294,13 +347,29 @@ function PracticeContent({
 			}
 			return next;
 		});
+		setCompletedSubtopicCodes((current) =>
+			current.filter((code) => code !== activeSubtopic?.subtopic_code),
+		);
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
+		setShowNote(false);
+		setQuestionDirection(1);
+		resetQuestionNavigationLock();
+	};
+
+	const goToQuestion = (index: number) => {
+		if (index === safeQuestionIndex || navLockRef.current) return;
+		lockQuestionNavigation();
+		setQuestionDirection(index > safeQuestionIndex ? 1 : -1);
+		setQuestionIndex(index);
 		setShowNote(false);
 	};
 
 	const goToPreviousQuestion = () => {
+		if (navLockRef.current) return;
 		if (safeQuestionIndex > 0) {
+			lockQuestionNavigation();
+			setQuestionDirection(-1);
 			setQuestionIndex(safeQuestionIndex - 1);
 			setIsShowingSummary(false);
 			setShowNote(false);
@@ -326,29 +395,24 @@ function PracticeContent({
 
 		setActiveTopicCode(nextSubtopic.topicCode);
 		setActiveSubtopicCode(nextSubtopic.subtopicCode);
-		setExpandedTopicCodes((current) =>
-			current.includes(nextSubtopic.topicCode)
-				? current
-				: [...current, nextSubtopic.topicCode],
-		);
+		setExpandedTopicCode(nextSubtopic.topicCode);
 		setQuestionIndex(0);
 		setIsShowingSummary(false);
 		setShowNote(false);
+		setQuestionDirection(1);
+		resetQuestionNavigationLock();
 	};
 
 	const goToNextQuestion = () => {
+		if (navLockRef.current) return;
+		lockQuestionNavigation();
+		setQuestionDirection(1);
 		if (safeQuestionIndex < questions.length - 1) {
 			setQuestionIndex(safeQuestionIndex + 1);
 			setShowNote(false);
 			return;
 		}
 		setIsShowingSummary(true);
-		setShowNote(false);
-	};
-
-	const openQuestionFromSummary = (index: number) => {
-		setQuestionIndex(index);
-		setIsShowingSummary(false);
 		setShowNote(false);
 	};
 
@@ -365,6 +429,17 @@ function PracticeContent({
 		questions.length > 0
 			? Math.round(((safeQuestionIndex + 1) / questions.length) * 100)
 			: 0;
+	const progressScale = isShowingSummary ? 1 : progressPercent / 100;
+	const counterText = isShowingSummary
+		? "Summary"
+		: questionsLoading
+			? "Loading…"
+			: questions.length > 0
+				? `Q ${questionNumber} / ${questionTotal}`
+				: "No questions";
+	const currentQuestionKey = currentQuestion
+		? `${answerKeyPrefix}:${currentQuestion.id ?? safeQuestionIndex}`
+		: "";
 
 	const subtopicAnswers = questions.map(
 		(_, index) => answers[`${answerKeyPrefix}:${index}`],
@@ -375,603 +450,593 @@ function PracticeContent({
 		questions.length > 0
 			? Math.round((subtopicCorrectCount / questions.length) * 100)
 			: 0;
-	const toReview = questions.length - subtopicCorrectCount;
 	const options = currentQuestion ? optionEntries(currentQuestion) : [];
 
 	const topicsLoading = topicsQuery.isPending && !topicsQuery.data;
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-xl">
-			<section className="flex flex-col gap-gutter-sm">
-				<Link
-					to="/"
-					className="inline-flex items-center gap-gutter-xs self-start font-label text-label-md text-light-primary-container transition-colors duration-[120ms] hover:text-light-primary"
-				>
-					<ArrowLeft className="h-4 w-4" aria-hidden="true" />
-					<span>Back to Home</span>
-				</Link>
-
-				<div className="flex flex-col gap-gutter-md md:flex-row md:items-center md:justify-between">
-					<div className="flex flex-col gap-gutter-xs">
-						<div className="flex flex-wrap items-center gap-gutter-sm">
-							<span className="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
-								<span
-									className={`h-2 w-2 rounded-full ${activeVisual?.dotClass ?? "bg-accent-sky"}`}
-									aria-hidden="true"
-								/>
-								<span>
-									{activeSyllabus?.syllabus_name ?? "Engineering License Prep"}
-								</span>
-							</span>
-							<span className="inline-flex items-center rounded-md border border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface">
-								{activeSubject?.subject_code ?? "—"}
-							</span>
-						</div>
-						<h1 className="text-balance font-display text-headline-lg text-light-on-surface">
-							{activeSubject?.subject_name ?? "Topic Practice"}
-						</h1>
-					</div>
-
-					<div className="flex shrink-0 flex-wrap items-center gap-gutter-sm">
-						<div className="inline-flex items-center gap-gutter-sm rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs shadow-cartoon-sm">
-							<span className="font-mono text-mono-sm tabular-nums text-light-on-surface">
-								{correctCount} / {answeredValues.length} correct
-							</span>
-						</div>
-						<label
-							htmlFor="subject-switcher"
-							className="shrink-0 font-label text-label-sm text-light-on-surface-variant"
-						>
-							Subject:
-						</label>
-						<select
-							id="subject-switcher"
-							value={activeSubject?.subject_code ?? ""}
-							onChange={(event) => {
-								changeSubject(event.target.value);
-							}}
-							disabled={subjects.length === 0 || topicsQuery.isFetching}
-							className="rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface shadow-cartoon-sm focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary disabled:cursor-not-allowed disabled:opacity-60"
-						>
-							{subjects.map((subject) => (
-								<option key={subject.subject_code} value={subject.subject_code}>
-									{subject.subject_code} · {subject.subject_name}
-								</option>
-							))}
-						</select>
-					</div>
-				</div>
-			</section>
-
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-gutter-lg px-page-margin py-gutter-lg">
 			<section className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12">
-				<aside
-					aria-label="Topics and subtopics"
-					className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-lg shadow-cartoon lg:col-span-5"
-				>
-					<div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
-						<h2 className="shrink-0 font-headline text-title-md text-light-on-surface">
-							Topics &amp; Subtopics
-						</h2>
-						<span className="shrink-0 font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
-							{plural(totalSubtopics, "subtopic")}
-						</span>
-					</div>
+				<div className="flex flex-col gap-gutter-lg lg:col-span-6">
+					<section className="relative flex flex-col gap-gutter-sm">
+						<Tidbits className="right-4 top-0 hidden h-12 w-20 md:block" />
+						<p className="text-pretty font-label text-label-sm text-light-on-surface-variant">
+							{activeSyllabus?.syllabus_name ?? "Engineering License Prep"}
+						</p>
 
-					<div className="flex flex-col gap-gutter-sm">
-						{topicsLoading ? (
-							<p className="font-body text-body-sm text-light-on-surface-variant">
-								Loading topics…
-							</p>
-						) : topics.length ? (
-							topics.map((topic, topicIndex) => {
-								const isExpanded = expandedTopicCodes.includes(
-									topic.topic_code,
-								);
-								const isTopicActive =
-									topic.topic_code === activeTopic?.topic_code;
-
-								return (
-									<div
-										key={topic.topic_code}
-										className="overflow-hidden rounded-lg border-2 border-light-on-surface bg-light-surface-container-lowest"
+						<div className="flex flex-wrap items-center gap-gutter-sm">
+							<select
+								id="subject-switcher"
+								aria-label="Subject"
+								value={activeSubject?.subject_code ?? ""}
+								onChange={(event) => {
+									changeSubject(event.target.value);
+								}}
+								disabled={subjects.length === 0 || topicsQuery.isFetching}
+								className="min-w-0 max-w-full rounded-md border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface shadow-cartoon-sm transition duration-150 ease-out hover:bg-light-surface-container-low focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+							>
+								{subjects.map((subject) => (
+									<option
+										key={subject.subject_code}
+										value={subject.subject_code}
 									>
-										<button
-											type="button"
-											onClick={() => toggleTopic(topic.topic_code)}
-											className={`flex w-full items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm text-left transition-colors duration-[120ms] ${
-												isTopicActive
-													? "bg-light-surface-variant"
-													: "bg-light-surface-container-low hover:bg-light-surface-container"
-											}`}
-										>
-											<div className="flex min-w-0 flex-col">
-												<span className="font-mono text-mono-sm text-light-on-surface-variant">
-													Topic {topicIndex + 1} ·{" "}
-													{plural(topic.subtopics.length, "subtopic")}
-												</span>
-												<span className="font-headline text-label-lg text-light-on-surface">
-													{topic.topic_name}
-												</span>
-											</div>
-											{isExpanded ? (
-												<ChevronUp
-													className="h-5 w-5 shrink-0 text-light-on-surface-variant"
-													aria-hidden="true"
-												/>
-											) : (
-												<ChevronDown
-													className="h-5 w-5 shrink-0 text-light-on-surface-variant"
-													aria-hidden="true"
-												/>
-											)}
-										</button>
+										{subject.subject_code} · {subject.subject_name}
+									</option>
+								))}
+							</select>
+						</div>
+					</section>
 
-										{isExpanded ? (
-											<div className="flex flex-col gap-gutter-xs border-t border-light-outline-variant bg-light-surface-container-lowest p-gutter-xs">
-												{topic.subtopics.length ? (
-													topic.subtopics.map((subtopic) => {
-														const isSubActive =
-															topic.topic_code === activeTopic?.topic_code &&
-															subtopic.subtopic_code ===
-																activeSubtopic?.subtopic_code;
+					<TopicSubtopicNav
+						topics={topics}
+						activeTopicCode={activeTopic?.topic_code ?? activeTopicCode}
+						activeSubtopicCode={
+							activeSubtopic?.subtopic_code ?? activeSubtopicCode
+						}
+						expandedTopicCode={expandedTopicCode}
+						completedSubtopicCodes={completedSubtopicCodes}
+						onToggleTopic={toggleTopic}
+						onSelectSubtopic={selectSubtopic}
+						isLoading={topicsLoading}
+					/>
+				</div>
 
-														return (
-															<button
-																key={subtopic.subtopic_code}
-																type="button"
-																onClick={() =>
-																	selectSubtopic(
-																		topic.topic_code,
-																		subtopic.subtopic_code,
-																	)
-																}
-																className={`flex w-full items-center justify-between gap-gutter-sm rounded-md px-gutter-sm py-gutter-sm text-left transition-colors duration-[120ms] ${
-																	isSubActive
-																		? "bg-light-primary text-light-on-primary"
-																		: "text-light-on-surface hover:bg-light-surface-container-low"
-																}`}
-															>
-																<span
-																	className={`font-label text-label-md ${
-																		isSubActive
-																			? "text-light-on-primary"
-																			: "text-light-on-surface"
-																	}`}
-																>
-																	{subtopic.subtopic_name}
-																</span>
-																{isSubActive && questionsLoading ? (
-																	<span
-																		className={`shrink-0 font-mono text-mono-sm tabular-nums ${
-																			isSubActive
-																				? "text-light-on-primary"
-																				: "text-light-on-surface-variant"
-																		}`}
-																	>
-																		…
-																	</span>
-																) : null}
-															</button>
-														);
-													})
-												) : (
-													<p className="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
-														No subtopics available for this topic yet.
-													</p>
-												)}
-											</div>
-										) : null}
-									</div>
-								);
-							})
-						) : (
-							<p className="font-body text-body-sm text-light-on-surface-variant">
-								No topics are available for this subject yet.
-							</p>
-						)}
-					</div>
-				</aside>
-
-				<div className="flex flex-col gap-gutter-lg lg:col-span-7">
+				<div
+					className={`flex flex-col lg:col-span-6 ${
+						isAnswered ? "gap-gutter-sm" : "gap-gutter-md"
+					}`}
+				>
 					<div className="overflow-hidden rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm">
-						<div className="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-md sm:flex-row sm:items-center sm:justify-between">
-							<div className="flex flex-col gap-gutter-xs">
+						<div
+							className={`flex flex-col gap-gutter-sm transition-all duration-200 ease-out sm:flex-row sm:items-center sm:justify-between ${
+								isAnswered
+									? "px-gutter-md py-gutter-sm"
+									: "px-gutter-lg py-gutter-md"
+							}`}
+						>
+							<div className="flex min-w-0 flex-col gap-0.5">
 								<span className="font-label text-label-sm text-light-on-surface-variant">
 									Topic: {activeTopic?.topic_name ?? "—"}
 								</span>
-								<h2 className="font-headline text-title-md text-light-on-surface">
-									{activeSubtopic?.subtopic_name ?? "Select a subtopic"}
-								</h2>
+								<AnimatePresence mode="wait" initial={false}>
+									<m.h2
+										key={activeSubtopic?.subtopic_code ?? "no-subtopic"}
+										initial={{ opacity: 0, y: 3 }}
+										animate={{ opacity: 1, y: 0 }}
+										exit={{ opacity: 0, y: -3 }}
+										transition={transitions.micro}
+										className="font-headline text-label-lg text-light-on-surface"
+									>
+										{activeSubtopic?.subtopic_name ?? "Select a subtopic"}
+									</m.h2>
+								</AnimatePresence>
 							</div>
 							<div className="flex shrink-0 items-center gap-gutter-sm">
-								<span className="inline-flex items-center rounded-full bg-light-surface-variant px-gutter-md py-gutter-xs font-mono text-mono-sm tabular-nums text-light-primary-container">
-									{isShowingSummary
-										? "Summary"
-										: questionsLoading
-											? "Loading…"
-											: questions.length > 0
-												? `Q ${questionNumber} / ${questionTotal}`
-												: "No questions"}
+								<span className="inline-flex items-center overflow-hidden rounded-full bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-mono-sm tabular-nums text-light-primary-container">
+									<AnimatePresence mode="popLayout" initial={false}>
+										<m.span
+											key={counterText}
+											initial={{ opacity: 0, y: 4 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -4 }}
+											transition={transitions.micro}
+											className="inline-block"
+										>
+											{counterText}
+										</m.span>
+									</AnimatePresence>
 								</span>
 							</div>
 						</div>
-						<div className="h-1.5 w-full bg-light-surface-container">
-							<div
-								className="h-full bg-light-primary transition-all duration-[220ms] ease-out"
-								style={{
-									width: `${isShowingSummary ? 100 : progressPercent}%`,
-								}}
+						<div
+							role="progressbar"
+							aria-label="Question progress"
+							aria-valuemin={0}
+							aria-valuemax={100}
+							aria-valuenow={isShowingSummary ? 100 : progressPercent}
+							className="h-1 w-full overflow-hidden bg-light-surface-container"
+						>
+							<m.div
+								className="h-full origin-left bg-light-primary"
+								initial={{ scaleX: 0 }}
+								animate={{ scaleX: progressScale }}
+								transition={transitions.component}
 							/>
 						</div>
 					</div>
 
-					{!isShowingSummary ? (
-						<>
-							<article className="flex flex-col gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
-								<div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
-									<div className="flex flex-wrap items-center gap-gutter-xs">
-										{questionsLoading ? (
-											<span className="font-mono text-mono-sm text-light-on-surface-variant">
-												Loading questions…
-											</span>
-										) : (
-											questions.map((mcq, index) => {
-												const key = `${answerKeyPrefix}:${index}`;
-												const answer = answers[key];
-												const isCurrent = index === safeQuestionIndex;
-												const pillClass = isCurrent
-													? "border-light-primary bg-light-primary text-light-on-primary"
-													: answer?.correct
-														? "border-success bg-success-container text-on-success-container"
-														: answer
-															? "border-light-error bg-light-error-container text-light-on-error-container"
-															: "border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-on-surface";
-
-												return (
-													<button
-														key={mcq.id}
-														type="button"
-														onClick={() => {
-															setQuestionIndex(index);
-															setShowNote(false);
-														}}
-														className={`h-8 w-8 rounded-md border-2 font-mono text-mono-sm tabular-nums transition-colors duration-[120ms] ${pillClass}`}
-														aria-label={`Go to question ${index + 1}`}
-													>
-														{index + 1}
-													</button>
-												);
-											})
-										)}
-									</div>
-									<button
-										type="button"
-										onClick={resetSubtopic}
-										disabled={questions.length === 0}
-										className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant transition-colors hover:text-light-on-surface disabled:cursor-not-allowed disabled:opacity-50"
+					<AnimatePresence mode="wait" initial={false}>
+						{!isShowingSummary ? (
+							<m.div
+								key="quiz"
+								initial={{ opacity: 0, y: 6 }}
+								animate={{ opacity: 1, y: 0 }}
+								exit={{ opacity: 0, y: -6 }}
+								transition={transitions.component}
+								className={`flex flex-col ${
+									isAnswered ? "gap-gutter-sm" : "gap-gutter-md"
+								}`}
+							>
+								<article
+									className={`flex flex-col rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest shadow-cartoon transition-all duration-200 ease-out ${
+										isAnswered
+											? "gap-gutter-sm p-gutter-md"
+											: "gap-gutter-md p-gutter-lg"
+									}`}
+								>
+									<div
+										className={`flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant ${
+											isAnswered ? "pb-gutter-xs" : "pb-gutter-sm"
+										}`}
 									>
-										<ArrowRotateLeft className="h-4 w-4" aria-hidden="true" />
-										<span>Reset subtopic</span>
-									</button>
-								</div>
+										<div className="flex flex-wrap items-center gap-gutter-xs">
+											{questionsLoading ? (
+												<span className="font-mono text-mono-sm text-light-on-surface-variant">
+													Loading questions…
+												</span>
+											) : (
+												questions.map((mcq, index) => {
+													const key = `${answerKeyPrefix}:${index}`;
+													const answer = answers[key];
+													const isCurrent = index === safeQuestionIndex;
+													const pillClass = isCurrent
+														? "border-light-primary bg-light-primary text-light-on-primary"
+														: answer?.correct
+															? "border-success bg-success-container text-on-success-container"
+															: answer
+																? "border-light-error bg-light-error-container text-light-on-error-container"
+																: "border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-on-surface";
 
-								{questionsLoading ? (
-									<div className="flex flex-col gap-gutter-md">
-										<div className="h-5 w-4/5 animate-pulse rounded bg-light-surface-container" />
-										<div className="h-5 w-2/3 animate-pulse rounded bg-light-surface-container" />
-										<div className="mt-gutter-sm flex flex-col gap-gutter-md">
-											{["a", "b", "c", "d"].map((k) => (
-												<div
-													key={k}
-													className="h-14 animate-pulse rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low"
-												/>
-											))}
+													return (
+														<m.button
+															key={mcq.id}
+															type="button"
+															onClick={() => goToQuestion(index)}
+															whileHover={{ y: -1 }}
+															whileTap={{ scale: 0.92 }}
+															transition={transitions.micro}
+															className={`h-6 w-6 rounded-md border font-mono text-mono-sm tabular-nums transition-colors duration-200 ease-out ${pillClass}`}
+															aria-label={`Go to question ${index + 1}`}
+															aria-current={isCurrent ? "step" : undefined}
+														>
+															{index + 1}
+														</m.button>
+													);
+												})
+											)}
 										</div>
-									</div>
-								) : questionsError ? (
-									<div className="flex flex-col items-start gap-gutter-sm rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
-										<p className="font-body text-body-md text-light-on-surface">
-											Could not load questions for this subtopic.
-										</p>
 										<button
 											type="button"
-											onClick={retryQuestions}
-											className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[1px] active:shadow-none"
+											onClick={resetSubtopic}
+											disabled={questions.length === 0}
+											className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant transition-all duration-150 ease-out hover:text-light-on-surface active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
 										>
-											Try again
+											<ArrowRotateLeft
+												className="h-3.5 w-3.5"
+												aria-hidden="true"
+											/>
+											<span>Reset subtopic</span>
 										</button>
 									</div>
-								) : currentQuestion ? (
-									<MathText
-										text={currentQuestion.question}
-										className="block text-pretty font-body text-body-lg text-light-on-surface"
-									/>
-								) : (
-									<p className="font-body text-body-lg text-light-on-surface-variant">
-										No questions are available for this subtopic yet. Pick
-										another subtopic from the list on the left.
-									</p>
-								)}
 
-								{!questionsLoading && !questionsError ? (
-									<fieldset className="flex flex-col gap-gutter-md">
-										<legend className="sr-only">Answer options</legend>
-										{options.map((option) => {
-											const isCorrectOption =
-												currentQuestion &&
-												option.letter === currentQuestion.answer;
-											const isSelectedOption =
-												currentAnswer?.selected === option.letter;
-											const rowClass = !isAnswered
-												? "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:bg-light-surface-container-low"
-												: isCorrectOption
-													? "border-success bg-success-container"
-													: isSelectedOption
-														? "border-light-error bg-light-error-container"
-														: "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
-											const badgeClass = !isAnswered
-												? "border-light-outline-variant bg-light-surface-container text-light-on-surface"
-												: isCorrectOption
-													? "border-on-success-container bg-success text-on-success"
-													: isSelectedOption
-														? "border-light-on-error-container bg-light-error text-light-on-error"
-														: "border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
-
-											return (
-												<button
-													key={option.letter}
-													type="button"
-													aria-pressed={isSelectedOption}
-													onClick={() => selectOption(option.letter)}
-													className={`flex w-full items-center gap-gutter-md rounded-lg border-2 p-gutter-md text-left transition-all duration-[120ms] ${rowClass}`}
+									<div
+										className={
+											isAnswered ? "min-h-0" : "min-h-[16rem] sm:min-h-[17rem]"
+										}
+									>
+										<AnimatePresence
+											mode="wait"
+											initial={false}
+											custom={questionDirection}
+										>
+											{questionsLoading ? (
+												<m.div
+													key="questions-loading"
+													custom={questionDirection}
+													variants={questionSlideVariants}
+													initial="enter"
+													animate="center"
+													exit="exit"
+													className="flex flex-col gap-gutter-md"
 												>
-													<span
-														className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border font-mono text-mono-md ${badgeClass}`}
-													>
-														{option.letter}
-													</span>
-													<MathText
-														text={option.text}
-														className="flex-1 text-pretty font-body text-body-md text-light-on-surface"
-													/>
-												</button>
-											);
-										})}
-									</fieldset>
-								) : null}
-
-								<footer className="flex items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
-									<button
-										type="button"
-										onClick={goToPreviousQuestion}
-										disabled={safeQuestionIndex === 0 || questions.length === 0}
-										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
-									>
-										<ArrowLeft className="h-4 w-4" aria-hidden="true" />
-										<span>Previous</span>
-									</button>
-
-									<button
-										type="button"
-										onClick={goToNextQuestion}
-										disabled={questions.length === 0}
-										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
-									>
-										<span>
-											{isLastQuestion ? "Finish Subtopic" : "Next Question"}
-										</span>
-										<ArrowRight className="h-4 w-4" aria-hidden="true" />
-									</button>
-								</footer>
-							</article>
-
-							{currentAnswer && currentQuestion ? (
-								<section
-									className="flex flex-col gap-gutter-md"
-									aria-live="polite"
-								>
-									<article className="flex flex-col gap-gutter-sm rounded-xl border-2 border-light-on-surface bg-light-surface-container-low p-gutter-lg shadow-cartoon">
-										<header className="flex flex-wrap items-center justify-between gap-gutter-md">
-											<div className="flex items-center gap-gutter-sm">
-												{currentAnswer.correct ? (
-													<CircleCheck
-														className="h-5 w-5 text-success"
-														aria-hidden="true"
-													/>
-												) : (
-													<CircleInfo
-														className="h-5 w-5 text-light-error"
-														aria-hidden="true"
-													/>
-												)}
-												<h3 className="font-headline text-title-md text-light-on-surface">
-													{currentAnswer.correct
-														? "Correct!"
-														: "Review Explanation"}
-												</h3>
-											</div>
-											<div className="flex items-center gap-gutter-sm">
-												<span className="inline-flex items-center rounded-md border border-on-success-container bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
-													Answer: {currentQuestion.answer}
-												</span>
-												{currentQuestion.note?.trim() ? (
+													<Skeleton className="h-5 w-4/5 rounded bg-light-surface-container" />
+													<Skeleton className="h-5 w-2/3 rounded bg-light-surface-container" />
+													<div className="mt-gutter-sm flex flex-col gap-gutter-md">
+														{["a", "b", "c", "d"].map((k) => (
+															<Skeleton
+																key={k}
+																className="h-14 rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low"
+															/>
+														))}
+													</div>
+												</m.div>
+											) : questionsError ? (
+												<m.div
+													key="questions-error"
+													custom={questionDirection}
+													variants={questionSlideVariants}
+													initial="enter"
+													animate="center"
+													exit="exit"
+													className="flex flex-col items-start gap-gutter-sm rounded-lg border-2 border-light-outline-variant bg-light-surface-container-low p-gutter-lg"
+												>
+													<p className="font-body text-body-md text-light-on-surface">
+														Could not load questions for this subtopic.
+													</p>
 													<button
 														type="button"
-														onClick={() => setShowNote((v) => !v)}
-														className="inline-flex items-center gap-gutter-xs rounded-md border border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-surface-container"
+														onClick={retryQuestions}
+														className="inline-flex items-center justify-center rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary shadow-cartoon-sm transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[1px] active:scale-[0.98] active:shadow-none"
 													>
-														<Bulb
-															className="h-4 w-4 text-accent-orange"
-															aria-hidden="true"
-														/>
-														<span>{showNote ? "Hide Note" : "Show Note"}</span>
+														Try again
 													</button>
-												) : null}
-											</div>
-										</header>
-										<MathText
-											text={
-												currentQuestion.explanation?.trim() ||
-												"No explanation is available for this question yet."
+												</m.div>
+											) : currentQuestion ? (
+												<m.div
+													key={currentQuestionKey}
+													custom={questionDirection}
+													variants={questionSlideVariants}
+													initial="enter"
+													animate="center"
+													exit="exit"
+													className={`flex flex-col ${
+														isAnswered ? "gap-gutter-sm" : "gap-gutter-md"
+													}`}
+												>
+													<MathText
+														text={currentQuestion.question}
+														className={`block text-pretty font-body text-light-on-surface ${
+															isAnswered ? "text-body-sm" : "text-body-md"
+														}`}
+													/>
+
+													<fieldset
+														className={`flex flex-col ${
+															isAnswered ? "gap-gutter-xs" : "gap-gutter-sm"
+														}`}
+													>
+														<legend className="sr-only">Answer options</legend>
+														{options.map((option) => {
+															const isCorrectOption =
+																currentQuestion &&
+																option.letter === currentQuestion.answer;
+															const isSelectedOption =
+																currentAnswer?.selected === option.letter;
+															const rowClass = !isAnswered
+																? "border-light-on-surface bg-light-surface-container-lowest shadow-cartoon-sm hover:border-light-primary hover:bg-light-surface-container-low"
+																: isCorrectOption
+																	? "border-success bg-success-container"
+																	: isSelectedOption
+																		? "border-light-error bg-light-error-container"
+																		: "border-light-outline-variant bg-light-surface-container-lowest opacity-70";
+															const badgeClass = !isAnswered
+																? "border-light-outline-variant bg-light-surface-container text-light-on-surface"
+																: isCorrectOption
+																	? "border-on-success-container bg-success text-on-success"
+																	: isSelectedOption
+																		? "border-light-on-error-container bg-light-error text-light-on-error"
+																		: "border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
+
+															return (
+																<m.button
+																	key={option.letter}
+																	type="button"
+																	aria-pressed={isSelectedOption}
+																	onClick={() => selectOption(option.letter)}
+																	whileTap={{ scale: 0.995 }}
+																	transition={transitions.micro}
+																	className={`flex w-full items-center gap-gutter-sm rounded-lg border-2 text-left transition duration-200 ease-out ${
+																		isAnswered
+																			? "px-gutter-sm py-gutter-xs"
+																			: "p-gutter-sm"
+																	} ${rowClass}`}
+																>
+																	<span
+																		className={`inline-flex shrink-0 items-center justify-center rounded-sm border font-mono text-mono-sm transition-colors duration-200 ease-out ${
+																			isAnswered ? "h-5 w-5" : "h-6 w-6"
+																		} ${badgeClass}`}
+																	>
+																		{option.letter}
+																	</span>
+																	<MathText
+																		text={option.text}
+																		className="flex-1 text-pretty font-body text-body-sm text-light-on-surface"
+																	/>
+																	{isAnswered && isCorrectOption ? (
+																		<m.span
+																			key={`correct-${option.letter}`}
+																			initial={{ opacity: 0, scale: 0.8 }}
+																			animate={{ opacity: 1, scale: 1 }}
+																			transition={transitions.button}
+																			className="inline-flex shrink-0 items-center justify-center"
+																		>
+																			<CircleCheck
+																				className="h-4 w-4 text-success"
+																				aria-hidden="true"
+																			/>
+																			<span className="sr-only">
+																				Correct answer
+																			</span>
+																		</m.span>
+																	) : isAnswered && isSelectedOption ? (
+																		<m.span
+																			key={`incorrect-${option.letter}`}
+																			initial={{ opacity: 0, scale: 0.8 }}
+																			animate={{ opacity: 1, scale: 1 }}
+																			transition={transitions.button}
+																			className="inline-flex shrink-0 items-center justify-center"
+																		>
+																			<CircleXmark
+																				className="h-4 w-4 text-light-error"
+																				aria-hidden="true"
+																			/>
+																			<span className="sr-only">
+																				Your answer, incorrect
+																			</span>
+																		</m.span>
+																	) : null}
+																</m.button>
+															);
+														})}
+													</fieldset>
+												</m.div>
+											) : (
+												<m.div
+													key="no-questions"
+													custom={questionDirection}
+													variants={questionSlideVariants}
+													initial="enter"
+													animate="center"
+													exit="exit"
+												>
+													<p className="font-body text-body-sm text-light-on-surface-variant">
+														No questions are available for this subtopic yet.
+														Pick another subtopic from the list on the left.
+													</p>
+												</m.div>
+											)}
+										</AnimatePresence>
+									</div>
+
+									<footer
+										className={`flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant ${
+											isAnswered ? "pt-gutter-xs" : "pt-gutter-sm"
+										}`}
+									>
+										<button
+											type="button"
+											onClick={goToPreviousQuestion}
+											disabled={
+												safeQuestionIndex === 0 || questions.length === 0
 											}
-											className="block text-pretty font-body text-body-md text-light-on-surface"
-										/>
-										{showNote && currentQuestion.note?.trim() ? (
-											<div className="mt-gutter-xs border-t border-light-outline-variant pt-gutter-sm">
+											className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-all duration-150 ease-out hover:bg-light-surface-container-low active:translate-y-[1px] active:scale-[0.98] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
+										>
+											<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+											<span>Previous</span>
+										</button>
+
+										<button
+											type="button"
+											onClick={goToNextQuestion}
+											disabled={questions.length === 0}
+											className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none disabled:cursor-not-allowed disabled:border-light-outline-variant disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:shadow-none"
+										>
+											<span>
+												{isLastQuestion ? "Finish Subtopic" : "Next Question"}
+											</span>
+											<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+										</button>
+									</footer>
+								</article>
+
+								<AnimatePresence initial={false}>
+									{currentAnswer && currentQuestion ? (
+										<m.section
+											key={`feedback-${currentQuestionKey}`}
+											variants={feedbackCardVariants}
+											initial="initial"
+											animate="animate"
+											exit="exit"
+											className="flex flex-col gap-gutter-sm"
+											aria-live="polite"
+										>
+											<article className="flex flex-col gap-gutter-xs rounded-xl border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md shadow-cartoon">
+												<header className="flex flex-wrap items-center justify-between gap-gutter-sm">
+													<div className="flex items-center gap-gutter-sm">
+														<m.span
+															key={
+																currentAnswer.correct ? "correct" : "incorrect"
+															}
+															initial={{ opacity: 0, scale: 0.75 }}
+															animate={{ opacity: 1, scale: 1 }}
+															transition={transitions.button}
+															className="inline-flex items-center justify-center"
+														>
+															{currentAnswer.correct ? (
+																<CircleCheck
+																	className="h-4 w-4 text-success"
+																	aria-hidden="true"
+																/>
+															) : (
+																<CircleInfo
+																	className="h-4 w-4 text-light-error"
+																	aria-hidden="true"
+																/>
+															)}
+														</m.span>
+														<h3 className="font-headline text-label-lg text-light-on-surface">
+															{currentAnswer.correct
+																? "Correct!"
+																: "Review Explanation"}
+														</h3>
+													</div>
+													<div className="flex items-center gap-gutter-sm">
+														<span className="inline-flex items-center rounded-md border border-on-success-container bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
+															Answer: {currentQuestion.answer}
+														</span>
+														{currentQuestion.note?.trim() ? (
+															<button
+																type="button"
+																onClick={() => setShowNote((v) => !v)}
+																className="inline-flex items-center gap-gutter-xs rounded-md border border-light-on-surface bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface transition-all duration-150 ease-out hover:bg-light-surface-container active:scale-[0.97]"
+															>
+																<Bulb
+																	className="h-3.5 w-3.5 text-accent-orange"
+																	aria-hidden="true"
+																/>
+																<span>
+																	{showNote ? "Hide Note" : "Show Note"}
+																</span>
+															</button>
+														) : null}
+													</div>
+												</header>
 												<MathText
-													text={currentQuestion.note}
+													text={
+														currentQuestion.explanation?.trim() ||
+														"No explanation is available for this question yet."
+													}
 													className="block text-pretty font-body text-body-sm text-light-on-surface"
 												/>
-											</div>
-										) : null}
-									</article>
-								</section>
-							) : null}
-						</>
-					) : (
-						<article className="flex flex-col gap-gutter-lg rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-xl shadow-cartoon">
-							<div className="flex flex-col gap-gutter-lg border-b border-light-outline-variant pb-gutter-md sm:flex-row sm:items-center sm:justify-between">
-								<div className="flex flex-1 flex-col gap-gutter-xs">
-									<span className="inline-flex items-center self-start rounded-full bg-light-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm text-light-primary-container">
-										Subtopic Summary
-									</span>
-									<h2 className="text-balance font-display text-headline-lg text-light-on-surface">
-										{activeSubtopic?.subtopic_name ?? "Subtopic"}
-									</h2>
-									<p className="text-pretty font-body text-body-md text-light-on-surface-variant">
-										Nice work finishing this subtopic. Review your score or
-										click any question below to revisit it.
-									</p>
-								</div>
-								<div className="flex shrink-0 justify-center">
+												<AnimatePresence initial={false}>
+													{showNote && currentQuestion.note?.trim() ? (
+														<m.div
+															key="note"
+															initial={{ opacity: 0, y: -4 }}
+															animate={{ opacity: 1, y: 0 }}
+															exit={{ opacity: 0, y: -4 }}
+															transition={transitions.micro}
+															className="mt-gutter-xs border-t border-light-outline-variant pt-gutter-sm"
+														>
+															<MathText
+																text={currentQuestion.note}
+																className="block text-pretty font-body text-body-sm text-light-on-surface"
+															/>
+														</m.div>
+													) : null}
+												</AnimatePresence>
+											</article>
+										</m.section>
+									) : null}
+								</AnimatePresence>
+							</m.div>
+						) : (
+							<m.article
+								key="summary"
+								variants={summaryCardVariants}
+								initial="initial"
+								animate="animate"
+								exit="exit"
+								className="flex flex-col gap-gutter-md rounded-xl border-2 border-light-on-surface bg-light-surface-container-lowest p-gutter-md shadow-cartoon"
+							>
+								<div className="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-sm">
+									<div className="flex min-w-0 flex-1 flex-col gap-gutter-xs">
+										<span className="inline-flex items-center self-start rounded-full bg-light-surface-variant px-gutter-sm py-0.5 font-label text-label-sm text-light-primary-container">
+											Subtopic Summary
+										</span>
+										<h2 className="text-balance font-display text-title-md text-light-on-surface">
+											{activeSubtopic?.subtopic_name ?? "Subtopic"}
+										</h2>
+										<p className="text-pretty font-body text-body-sm text-light-on-surface-variant">
+											Nice work finishing this subtopic. Review your score, then
+											retry or continue to the next subtopic.
+										</p>
+									</div>
 									<img
 										src={summaryMascot}
 										alt="Er. License Prep mascot reviewing subtopic summary"
-										className="aspect-[4/3] w-32 select-none object-contain mix-blend-multiply"
+										className="aspect-[4/3] w-16 shrink-0 select-none object-contain mix-blend-multiply sm:w-20"
 									/>
 								</div>
-							</div>
 
-							<div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
-								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md">
-									<span className="font-label text-label-sm text-light-on-surface-variant">
-										Score
-									</span>
-									<span className="font-display text-headline-md tabular-nums text-light-on-surface">
-										{subtopicCorrectCount} / {questions.length}
-									</span>
-								</div>
-								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-success-container p-gutter-md">
-									<span className="font-label text-label-sm text-on-success-container">
-										Accuracy
-									</span>
-									<span className="font-display text-headline-md tabular-nums text-on-success-container">
-										{accuracy}%
-									</span>
-								</div>
-								<div className="flex flex-col gap-gutter-xs rounded-lg border-2 border-light-on-surface bg-light-surface-container-low p-gutter-md">
-									<span className="font-label text-label-sm text-light-on-surface-variant">
-										Answered
-									</span>
-									<span className="font-display text-headline-md tabular-nums text-light-on-surface">
-										{answeredCount} / {questions.length}
-									</span>
-								</div>
-							</div>
-
-							<div className="flex flex-col gap-gutter-sm">
-								<div className="flex items-center justify-between gap-gutter-md">
-									<h3 className="font-headline text-title-md text-light-on-surface">
-										Question Breakdown
-									</h3>
-									<span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">
-										{subtopicCorrectCount} correct · {toReview} to review
-									</span>
-								</div>
-								<div className="flex flex-col gap-gutter-sm">
-									{questions.map((mcq, index) => {
-										const answer = subtopicAnswers[index];
-										const isCorrect = Boolean(answer?.correct);
-										const isAnsweredRow = Boolean(answer);
-										const rowClass = isCorrect
-											? "border-light-outline-variant hover:border-light-on-surface hover:bg-light-surface-container-low"
-											: isAnsweredRow
-												? "border-light-error bg-light-error-container/30 hover:bg-light-error-container/50"
-												: "border-light-outline-variant bg-light-surface-container-low hover:border-light-on-surface";
-										const numClass = isCorrect
-											? "bg-success text-on-success"
-											: isAnsweredRow
-												? "bg-light-error text-light-on-error"
-												: "border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant";
-
-										return (
-											<button
-												key={mcq.id}
-												type="button"
-												onClick={() => openQuestionFromSummary(index)}
-												className={`flex w-full items-center justify-between gap-gutter-md rounded-xl border-2 p-gutter-md text-left transition-colors duration-[120ms] ${rowClass}`}
-											>
-												<div className="flex min-w-0 items-center gap-gutter-md">
-													<span
-														className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-mono text-mono-sm ${numClass}`}
-													>
-														Q{index + 1}
-													</span>
-													<MathText
-														text={mcq.question}
-														className="min-w-0 flex-1 text-pretty font-body text-body-md text-light-on-surface"
-													/>
-												</div>
-												{isCorrect ? (
-													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-success bg-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-success-container">
-														<CircleCheck
-															className="h-4 w-4"
-															aria-hidden="true"
-														/>
-														<span>{mcq.answer} · Correct</span>
-													</span>
-												) : isAnsweredRow ? (
-													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-light-error bg-light-error-container px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-error-container">
-														<CircleXmark
-															className="h-4 w-4"
-															aria-hidden="true"
-														/>
-														<span>
-															Picked {answer?.selected} · Ans {mcq.answer}
-														</span>
-													</span>
-												) : (
-													<span className="inline-flex shrink-0 items-center gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
-														<span>Unanswered</span>
-													</span>
-												)}
-											</button>
-										);
-									})}
-								</div>
-							</div>
-
-							<footer className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-md">
-								<button
-									type="button"
-									onClick={resetSubtopic}
-									className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-surface shadow-cartoon-sm transition-all duration-[120ms] hover:bg-light-surface-container-low active:translate-y-[1px] active:shadow-none"
+								<m.div
+									className="grid grid-cols-3 gap-gutter-sm"
+									variants={staggerContainerVariants}
+									initial="hidden"
+									animate="visible"
 								>
-									<ArrowRotateLeft className="h-4 w-4" aria-hidden="true" />
-									<span>Retry Subtopic</span>
-								</button>
+									<m.div
+										variants={fadeUpVariants}
+										className="flex flex-col gap-0.5 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low px-gutter-sm py-gutter-xs"
+									>
+										<span className="font-label text-label-sm text-light-on-surface-variant">
+											Score
+										</span>
+										<span className="font-display text-title-md tabular-nums text-light-on-surface">
+											<AnimatedNumber value={subtopicCorrectCount} /> /{" "}
+											{questions.length}
+										</span>
+									</m.div>
+									<m.div
+										variants={fadeUpVariants}
+										className="flex flex-col gap-0.5 rounded-lg border-2 border-light-on-surface bg-success-container px-gutter-sm py-gutter-xs"
+									>
+										<span className="font-label text-label-sm text-on-success-container">
+											Accuracy
+										</span>
+										<span className="font-display text-title-md tabular-nums text-on-success-container">
+											<AnimatedNumber value={accuracy} suffix="%" />
+										</span>
+									</m.div>
+									<m.div
+										variants={fadeUpVariants}
+										className="flex flex-col gap-0.5 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low px-gutter-sm py-gutter-xs"
+									>
+										<span className="font-label text-label-sm text-light-on-surface-variant">
+											Answered
+										</span>
+										<span className="font-display text-title-md tabular-nums text-light-on-surface">
+											<AnimatedNumber value={answeredCount} /> /{" "}
+											{questions.length}
+										</span>
+									</m.div>
+								</m.div>
 
-								<button
-									type="button"
-									onClick={goToNextSubtopic}
-									className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-md text-light-on-primary shadow-cartoon-primary transition-all duration-[120ms] hover:bg-light-primary-container active:translate-y-[2px] active:shadow-none"
-								>
-									<span>Next Subtopic</span>
-									<ArrowRight className="h-4 w-4" aria-hidden="true" />
-								</button>
-							</footer>
-						</article>
-					)}
+								<footer className="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-outline-variant pt-gutter-sm">
+									<button
+										type="button"
+										onClick={resetSubtopic}
+										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface shadow-cartoon-sm transition-all duration-150 ease-out hover:bg-light-surface-container-low active:translate-y-[1px] active:scale-[0.98] active:shadow-none"
+									>
+										<ArrowRotateLeft
+											className="h-3.5 w-3.5"
+											aria-hidden="true"
+										/>
+										<span>Retry Subtopic</span>
+									</button>
+
+									<button
+										type="button"
+										onClick={goToNextSubtopic}
+										className="inline-flex items-center justify-center gap-gutter-xs rounded-full border-2 border-light-on-surface bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary shadow-cartoon-primary transition-all duration-150 ease-out hover:bg-light-primary-container active:translate-y-[2px] active:scale-[0.98] active:shadow-none"
+									>
+										<span>Next Subtopic</span>
+										<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+									</button>
+								</footer>
+							</m.article>
+						)}
+					</AnimatePresence>
 				</div>
 			</section>
 		</main>
@@ -1015,52 +1080,90 @@ export default function Practice() {
 			subjectQueries.some((q) => q.isError && !q.data) &&
 			!allSubjectsLoaded);
 
-	if (isInitialLoading) return <PracticeSkeleton />;
+	let content: ReactNode;
 
-	if (hasInitialError || !syllabusQuery.data) {
-		return (
-			<PracticeError
-				onRetry={() => {
-					void syllabusQuery.refetch();
-					for (const q of subjectQueries) void q.refetch();
-				}}
-			/>
+	if (isInitialLoading) {
+		content = (
+			<m.div
+				key="practice-loading"
+				variants={fadeInVariants}
+				initial="hidden"
+				animate="visible"
+				exit={{ opacity: 0, transition: transitions.exit }}
+				className="flex flex-1 flex-col"
+			>
+				<PracticeSkeleton />
+			</m.div>
+		);
+	} else if (hasInitialError || !syllabusQuery.data) {
+		content = (
+			<m.div
+				key="practice-error"
+				variants={fadeInVariants}
+				initial="hidden"
+				animate="visible"
+				exit={{ opacity: 0, transition: transitions.exit }}
+				className="flex flex-1 flex-col"
+			>
+				<PracticeError
+					onRetry={() => {
+						void syllabusQuery.refetch();
+						for (const q of subjectQueries) void q.refetch();
+					}}
+				/>
+			</m.div>
+		);
+	} else {
+		const storedCode = useSelectionStore.getState().selectedSyllabusCode;
+		const chosenSyllabus =
+			syllabi.find((syllabus) => syllabus.syllabus_code === disciplineParam) ??
+			syllabi.find((syllabus) => syllabus.syllabus_code === storedCode) ??
+			syllabi.find(
+				(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
+			) ??
+			syllabi[0] ??
+			null;
+
+		const chosenSyllabusIndex = chosenSyllabus
+			? syllabi.findIndex(
+					(syllabus) => syllabus.syllabus_code === chosenSyllabus.syllabus_code,
+				)
+			: -1;
+		const subjects =
+			chosenSyllabusIndex >= 0
+				? ((subjectQueries[chosenSyllabusIndex]?.data as
+						| Subject[]
+						| undefined) ?? [])
+				: [];
+		const chosenSubject =
+			subjects.find((subject) => subject.subject_code === subjectParam) ??
+			subjects[0] ??
+			null;
+
+		content = (
+			<m.div
+				key="practice-content"
+				variants={fadeInVariants}
+				initial="hidden"
+				animate="visible"
+				exit={{ opacity: 0, transition: transitions.exit }}
+				className="flex flex-1 flex-col"
+			>
+				<PracticeContent
+					key={`${chosenSyllabus?.syllabus_code ?? ""}:${chosenSubject?.subject_code ?? ""}:${topicParam}`}
+					syllabi={syllabi}
+					subjects={subjects}
+					activeSyllabusCode={chosenSyllabus?.syllabus_code ?? ""}
+					initialSubjectCode={chosenSubject?.subject_code ?? ""}
+					initialTopicCode={topicParam}
+				/>
+			</m.div>
 		);
 	}
 
-	const storedCode = useSelectionStore.getState().selectedSyllabusCode;
-	const chosenSyllabus =
-		syllabi.find((syllabus) => syllabus.syllabus_code === disciplineParam) ??
-		syllabi.find((syllabus) => syllabus.syllabus_code === storedCode) ??
-		syllabi.find(
-			(syllabus) => syllabus.syllabus_code === DEFAULT_SYLLABUS_CODE,
-		) ??
-		syllabi[0] ??
-		null;
-
-	const chosenSyllabusIndex = chosenSyllabus
-		? syllabi.findIndex(
-				(syllabus) => syllabus.syllabus_code === chosenSyllabus.syllabus_code,
-			)
-		: -1;
-	const subjects =
-		chosenSyllabusIndex >= 0
-			? ((subjectQueries[chosenSyllabusIndex]?.data as Subject[] | undefined) ??
-				[])
-			: [];
-	const chosenSubject =
-		subjects.find((subject) => subject.subject_code === subjectParam) ??
-		subjects[0] ??
-		null;
-
 	return (
-		<PracticeContent
-			key={`${chosenSyllabus?.syllabus_code ?? ""}:${chosenSubject?.subject_code ?? ""}:${topicParam}`}
-			syllabi={syllabi}
-			subjects={subjects}
-			activeSyllabusCode={chosenSyllabus?.syllabus_code ?? ""}
-			initialSubjectCode={chosenSubject?.subject_code ?? ""}
-			initialTopicCode={topicParam}
-		/>
+		<AnimatePresence mode="wait" initial={false}>
+			{content}
+		</AnimatePresence>
 	);
 }
